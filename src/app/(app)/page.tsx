@@ -106,7 +106,10 @@ export default async function Home() {
       <section className="panel">
         <div className="flex items-center justify-between">
           <h2 className="text-[0.9375rem] font-semibold">{monthLabel(ym).split(" ")[0]}</h2>
-          <Link href={`/pay?month=${ym}`} className="link text-sm">Pay</Link>
+          <div className="flex items-center gap-4">
+            <a href={`/api/export?month=${ym}`} className="link text-sm" aria-label={`Export ${monthLabel(ym)} to Excel`}>Excel</a>
+            <Link href={`/pay?month=${ym}`} className="link text-sm">Pay</Link>
+          </div>
         </div>
         <dl className="num mt-3 grid grid-cols-3 gap-x-3">
           <Stat label="In" value={lkr(thisMonth.moneyIn)} tone="text-in" />

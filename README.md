@@ -63,6 +63,7 @@ The seed sets the cards from your available credit on 2 Nov (BOC owes 7,737.34, 
 - **Instalments**: open a credit card purchase (History → tap it) → **Convert to instalments**. Enter the months, the interest rate (0 for interest-free), and optionally the monthly amount your bank quoted. The card debt stays as it is. Each statement bills one instalment, Home counts only that month's instalment (not the full price), and the Pay tab lists it as a payment for that month until the plan ends. **Undo conversion** removes the plan.
 - **Marking an instalment paid**: Pay tab → **Instalments** → tap **D** on the row. Pick the bank account to record the payment into the card (it also counts toward that card's bill), or **Just tick** if you paid it as part of the full card bill. Paying the whole card bill marks its instalments paid automatically. Tap the filled **D** to undo.
 - **Home**: the top figure is the total in your bank accounts, with cash and savings, card and loan debt, and net position below it. **Month by month** compares money in, out and left with earlier months.
+- **Export to Excel**: History → pick a month → the download button at the top (or **Excel** on Home for this month). The file has a summary, account balances, transactions, payments and money owed to you. It always covers every account, even when History is filtered.
 - **Debts**: set an interest rate on each card or loan (Edit account), then enter a monthly budget in the payoff planner.
 - **Owed to me**: tap an item → **Record money received**. Partly paid and paid are set for you.
 
@@ -87,6 +88,8 @@ src/app/actions.ts         All server actions (create/update/delete)
 src/app/manifest.ts        PWA manifest
 src/components/            Forms, TxnRow, Reminders, PushToggle, BottomNav
 src/lib/statements.ts      Statement generation, instalment billing, payments per bill
+src/lib/monthReport.ts     Data for the monthly Excel export
+src/lib/monthWorkbook.ts   Builds the Excel file (served by /api/export)
 src/lib/reminders.ts       Checklist, receivables and reminder rules (banners + push)
 src/lib/payoff.ts          Debt payoff simulation
 src/lib/                   Supabase clients, data helpers, formatting, types

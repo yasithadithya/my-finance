@@ -4,6 +4,7 @@ import { getAccounts } from "@/lib/data";
 import { currentMonth, dayLabel, lkr, monthLabel, monthRange, shiftMonth } from "@/lib/format";
 import type { Txn } from "@/lib/types";
 import TxnRow from "@/components/TxnRow";
+import ExportLink from "@/components/ExportLink";
 import MonthNav from "@/components/MonthNav";
 import PageHeader from "@/components/PageHeader";
 
@@ -49,7 +50,7 @@ export default async function TransactionsPage({
 
   return (
     <div className="page-in space-y-6">
-      <PageHeader title="History">
+      <PageHeader title="History" action={<ExportLink ym={ym} />}>
         <MonthNav label={monthLabel(ym)} prev={link(shiftMonth(ym, -1))} next={link(shiftMonth(ym, 1))} />
       </PageHeader>
 
