@@ -18,9 +18,9 @@ import Amount from "@/components/Amount";
 import MonthRunway from "@/components/MonthRunway";
 import MonthNav from "@/components/MonthNav";
 import PageHeader from "@/components/PageHeader";
-import PendingButton from "@/components/PendingButton";
+import TaskCheck, { TaskBubble } from "@/components/TaskCheck";
+import CommitButton from "@/components/CommitButton";
 import AmountInput from "@/components/AmountInput";
-import { Icon, ICONS } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +68,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
       <section className="panel">
         <p className="text-[0.8125rem] font-semibold text-muted">Still to pay</p>
         <p className="mt-1.5 text-[2.375rem]">
-          <Amount value={fixedLeft + billsLeft + instalmentsLeft} />
+          <Amount value={fixedLeft + billsLeft + instalmentsLeft} track="pay-left" />
         </p>
         <div className="mt-5">
           <MonthRunway ym={ym} today={today} bills={statements} fixed={checklist} cards={cards} instalments={instalments} />
@@ -136,10 +136,6 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   );
 }
 
-function Check() {
-  return <Icon d={ICONS.check} size={18} strokeWidth={2.6} />;
-}
-
 function PayStat({ label, value, tone = "" }: { label: string; value: string; tone?: string }) {
   return (
     <div className="min-w-0 rounded-2xl bg-surface-2 px-3.5 py-3">
@@ -182,9 +178,7 @@ function InstalmentRow({ i, today, ym, payFrom }: { i: InstalmentDue; today: str
           <form action={unmarkInstalment}>
             <input type="hidden" name="mark_id" value={i.mark.id} />
             <input type="hidden" name="back" value={back} />
-            <PendingButton className="tick on" aria-label={`Undo ${i.plan.name}`} title="Tap to undo">
-              <Check />
-            </PendingButton>
+            <TaskCheck done label={`Undo ${i.plan.name}`} title="Tap to undo" />
           </form>
         </span>
       </li>
@@ -204,7 +198,6 @@ function InstalmentRow({ i, today, ym, payFrom }: { i: InstalmentDue; today: str
     );
   }
 
-  const ring = "tick";
   return (
     <li className="px-4 py-3.5">
       <details>
@@ -212,7 +205,7 @@ function InstalmentRow({ i, today, ym, payFrom }: { i: InstalmentDue; today: str
           {info}
           <span className="flex items-center gap-3">
             <span className="num font-semibold">{lkr(i.amount)}</span>
-            <span className={ring}><Check /></span>
+            <span className="grid h-11 w-11 place-items-center"><TaskBubble /></span>
           </span>
         </summary>
         <form action={markInstalment} className="mt-3 grid grid-cols-2 gap-2">
@@ -224,9 +217,9 @@ function InstalmentRow({ i, today, ym, payFrom }: { i: InstalmentDue; today: str
             {payFrom.length > 0 && <optgroup label="Paid into the card from"><AccountOptions list={payFrom} /></optgroup>}
             <option value="none">Just tick (paid with the card bill)</option>
           </select>
-          <AmountInput name="amount" defaultValue={i.amount.toFixed(2)} className="field num" aria-label="Amount" />
+          <AmountInput name="amount" defaultValue={i.amount.toFixed(2)} aria-label="Amount" />
           <input name="date" type="date" defaultValue={today} className="field" aria-label="Date" />
-          <PendingButton className="btn col-span-2" pendingText="Saving…">Mark paid</PendingButton>
+          <CommitButton title="Mark paid" successTitle="Paid" className="col-span-2" />
         </form>
       </details>
     </li>
@@ -262,9 +255,9 @@ function BillRow({ s, payFrom, today, ym }: { s: StatementView; payFrom: Account
             <select name="from_account_id" className="field col-span-2" defaultValue={payFrom[0].id}>
               <AccountOptions list={payFrom} />
             </select>
-            <AmountInput name="amount" defaultValue={s.remaining.toFixed(2)} className="field num" aria-label="Amount" />
+            <AmountInput name="amount" defaultValue={s.remaining.toFixed(2)} aria-label="Amount" />
             <input name="date" type="date" defaultValue={today} className="field" aria-label="Date" />
-            <PendingButton className="btn col-span-2" pendingText="Recording…">Record payment</PendingButton>
+            <CommitButton title="Record payment" successTitle="Recorded" className="col-span-2" />
           </form>
         </details>
       )}
@@ -309,9 +302,7 @@ function ItemRow({
           <form action={untickRecurring}>
             <input type="hidden" name="mark_id" value={item.mark.id} />
             <input type="hidden" name="month" value={ym} />
-            <PendingButton className="tick on" aria-label={`Undo ${item.name}`} title="Tap to undo">
-              <Check />
-            </PendingButton>
+            <TaskCheck done label={`Undo ${item.name}`} title="Tap to undo" />
           </form>
         </span>
       </li>
@@ -324,7 +315,6 @@ function ItemRow({
       <input type="hidden" name="month" value={ym} />
     </>
   );
-  const ring = "tick";
 
   // One tap when the item has a default account; otherwise pick one first.
   if (from) {
@@ -338,7 +328,7 @@ function ItemRow({
             <input type="hidden" name="account_id" value={from.id} />
             <input type="hidden" name="amount" value={item.amount} />
             <input type="hidden" name="date" value={date} />
-            <PendingButton className={ring} aria-label={`Mark ${item.name} paid`}><Check /></PendingButton>
+            <TaskCheck done={false} label={`Mark ${item.name} paid`} />
           </form>
         </span>
       </li>
@@ -352,7 +342,7 @@ function ItemRow({
           {info}
           <span className="flex items-center gap-3">
             <span className="num font-semibold">{lkr(item.amount)}</span>
-            <span className={ring}><Check /></span>
+            <span className="grid h-11 w-11 place-items-center"><TaskBubble /></span>
           </span>
         </summary>
         <form action={tickRecurring} className="mt-3 grid grid-cols-2 gap-2">
@@ -365,9 +355,9 @@ function ItemRow({
             ))}
             <option value="none">Just tick (don&apos;t record)</option>
           </select>
-          <AmountInput name="amount" defaultValue={item.amount.toFixed(2)} className="field num" aria-label="Amount" />
+          <AmountInput name="amount" defaultValue={item.amount.toFixed(2)} aria-label="Amount" />
           <input name="date" type="date" defaultValue={date} className="field" aria-label="Date" />
-          <PendingButton className="btn col-span-2" pendingText="Saving…">Mark paid</PendingButton>
+          <CommitButton title="Mark paid" successTitle="Paid" className="col-span-2" />
         </form>
       </details>
     </li>

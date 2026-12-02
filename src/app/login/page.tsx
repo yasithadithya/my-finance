@@ -1,9 +1,10 @@
 "use client";
 import { useActionState } from "react";
 import { signIn } from "@/app/actions";
+import CommitButton from "@/components/CommitButton";
 
 export default function LoginPage() {
-  const [state, action, pending] = useActionState(signIn, undefined);
+  const [state, action] = useActionState(signIn, undefined);
   return (
     <main className="page-in mx-auto flex min-h-dvh max-w-sm flex-col px-5" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       {/* Viewing area */}
@@ -22,15 +23,14 @@ export default function LoginPage() {
         <div className="card space-y-4 p-4">
           <div>
             <label className="label" htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" autoComplete="email" required className="field" />
+            <input id="email" name="email" type="email" autoComplete="email" placeholder=" " required className="field" />
           </div>
           <div>
             <label className="label" htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" autoComplete="current-password" required className="field" />
+            <input id="password" name="password" type="password" autoComplete="current-password" placeholder=" " required className="field" />
           </div>
         </div>
-        {state?.error && <p className="px-1 text-sm text-out">{state.error}</p>}
-        <button className="btn w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
+        <CommitButton title="Sign in" successTitle="Signed in" error={state?.error} />
       </form>
     </main>
   );

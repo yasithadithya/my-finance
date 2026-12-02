@@ -59,7 +59,7 @@ export default async function AccountPage({
   return (
     <div className="page-in space-y-6">
       <PageHeader title={account.name} back={{ href: "/accounts", label: "Accounts" }}>
-        <p className={`mt-2 text-[2.5rem] ${account.balance! < 0 ? "text-out" : ""}`}><Amount value={account.balance!} /></p>
+        <p className={`mt-2 text-[2.5rem] ${account.balance! < 0 ? "text-out" : ""}`}><Amount value={account.balance!} track={`account-${account.id}`} /></p>
         {isCard && account.credit_limit ? (
           <p className="num mt-1 text-[0.9375rem] text-muted">
             {lkr(account.credit_limit - owed)} available of {lkr(account.credit_limit)}

@@ -5,6 +5,7 @@ import { getAccounts } from "@/lib/data";
 import { deleteRecurringItem } from "@/app/actions";
 import { RecurringForm } from "@/components/Forms";
 import type { RecurringItem } from "@/lib/types";
+import HoldToConfirm from "@/components/HoldToConfirm";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
       </div>
       <form action={deleteRecurringItem}>
         <input type="hidden" name="id" value={item.id} />
-        <button className="btn btn-ghost w-full text-out">Delete fixed payment</button>
+        <HoldToConfirm title="Hold to delete fixed payment" committedTitle="Deleted" />
         <p className="hint mt-2 text-center">Past payments stay in your history. To stop it, turn off Active instead.</p>
       </form>
     </div>

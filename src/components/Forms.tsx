@@ -11,17 +11,15 @@ import {
 } from "@/app/actions";
 import AmountInput from "@/components/AmountInput";
 import type { Account, InstalmentPlan, RecurringItem, Receivable, Statement } from "@/lib/types";
+import CommitButton from "@/components/CommitButton";
 
 type Opt = Pick<Account, "id" | "name">;
 
-function Err({ state }: { state: { error?: string } | undefined }) {
-  return state?.error ? <p className="text-sm text-out">{state.error}</p> : null;
-}
 
 // ------------------------------------------------------------------ fixed payment
 
 export function RecurringForm({ initial, accounts }: { initial?: RecurringItem; accounts: Opt[] }) {
-  const [state, action, pending] = useActionState(saveRecurringItem, undefined);
+  const [state, action] = useActionState(saveRecurringItem, undefined);
   return (
     <form action={action} className="space-y-4">
       {initial && <input type="hidden" name="id" value={initial.id} />}
@@ -32,7 +30,7 @@ export function RecurringForm({ initial, accounts }: { initial?: RecurringItem; 
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="amount">Amount</label>
-          <AmountInput id="amount" name="amount" defaultValue={initial?.amount ?? ""} className="field num" required />
+          <AmountInput id="amount" name="amount" defaultValue={initial?.amount ?? ""} required />
         </div>
         <div>
           <label className="label" htmlFor="due_day">Due day (optional)</label>
@@ -64,8 +62,7 @@ export function RecurringForm({ initial, accounts }: { initial?: RecurringItem; 
         </span>
         <input type="checkbox" name="active" defaultChecked={initial ? initial.active : true} className="switch" />
       </label>
-      <Err state={state} />
-      <button className="btn w-full" disabled={pending}>{pending ? "Saving…" : initial ? "Save" : "Add fixed payment"}</button>
+      <CommitButton title={initial ? "Save" : "Add fixed payment"} successTitle="Saved" error={state?.error} />
     </form>
   );
 }
@@ -87,7 +84,7 @@ export function PlanForm({
   /** Converting an existing card purchase: pre-fills the name, price and first statement. */
   purchase?: { id: string; name: string; amount: number; firstMonth: string };
 }) {
-  const [state, action, pending] = useActionState(savePlan, undefined);
+  const [state, action] = useActionState(savePlan, undefined);
   const [total, setTotal] = useState(String(initial?.total_price ?? purchase?.amount ?? ""));
   const [months, setMonths] = useState(String(initial?.months ?? ""));
   const [rate, setRate] = useState(String(initial?.interest_rate ?? 0));
@@ -113,7 +110,7 @@ export function PlanForm({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="total_price">Price</label>
-          <AmountInput id="total_price" name="total_price" value={total} onValueChange={setTotal} className="field num" required />
+          <AmountInput id="total_price" name="total_price" value={total} onValueChange={setTotal} required />
         </div>
         <div>
           <label className="label" htmlFor="months">Months</label>
@@ -125,7 +122,7 @@ export function PlanForm({
         </div>
         <div>
           <label className="label" htmlFor="monthly_amount">Monthly</label>
-          <AmountInput id="monthly_amount" name="monthly_amount" value={monthly} onValueChange={setMonthly} placeholder="auto" className="field num" />
+          <AmountInput id="monthly_amount" name="monthly_amount" value={monthly} onValueChange={setMonthly} placeholder="auto" />
         </div>
       </div>
       <p className="hint">
@@ -136,10 +133,7 @@ export function PlanForm({
         <input id="first_billing_month" name="first_billing_month" type="month" defaultValue={initial?.first_billing_month.slice(0, 7) ?? purchase?.firstMonth ?? thisMonth} className="field" required />
       </div>
       {preview && <p className="num rounded-xl bg-accent/10 px-4 py-3 text-sm font-medium text-accent">{preview}</p>}
-      <Err state={state} />
-      <button className="btn w-full" disabled={pending}>
-        {pending ? "Saving…" : initial ? "Save plan" : purchase ? "Convert to instalments" : "Add plan"}
-      </button>
+      <CommitButton title={initial ? "Save plan" : purchase ? "Convert to instalments" : "Add plan"} successTitle="Saved" error={state?.error} />
     </form>
   );
 }
@@ -147,7 +141,7 @@ export function PlanForm({
 // ------------------------------------------------------------------ statement (manual / correction)
 
 export function StatementForm({ cardId, initial, today }: { cardId: string; initial?: Statement; today: string }) {
-  const [state, action, pending] = useActionState(saveStatement, undefined);
+  const [state, action] = useActionState(saveStatement, undefined);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="account_id" value={cardId} />
@@ -164,11 +158,10 @@ export function StatementForm({ cardId, initial, today }: { cardId: string; init
       </div>
       <div>
         <label className="label" htmlFor="statement_balance">Amount due</label>
-        <AmountInput id="statement_balance" name="statement_balance" defaultValue={initial?.statement_balance ?? ""} className="field num" required />
+        <AmountInput id="statement_balance" name="statement_balance" defaultValue={initial?.statement_balance ?? ""} required />
         {!initial && <p className="hint mt-1.5">For a statement from before you started the app, enter what&apos;s still left to pay.</p>}
       </div>
-      <Err state={state} />
-      <button className="btn w-full" disabled={pending}>{pending ? "Saving…" : "Save statement"}</button>
+      <CommitButton title="Save statement" successTitle="Saved" error={state?.error} />
     </form>
   );
 }
@@ -176,18 +169,18 @@ export function StatementForm({ cardId, initial, today }: { cardId: string; init
 // ------------------------------------------------------------------ money owed to me
 
 export function ReceivableForm({ initial }: { initial?: Receivable }) {
-  const [state, action, pending] = useActionState(saveReceivable, undefined);
+  const [state, action] = useActionState(saveReceivable, undefined);
   return (
     <form action={action} className="space-y-4">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="who">Who</label>
-          <input id="who" name="who" defaultValue={initial?.who} className="field" required />
+          <input id="who" name="who" defaultValue={initial?.who} placeholder=" " className="field" required />
         </div>
         <div>
           <label className="label" htmlFor="amount">Amount</label>
-          <AmountInput id="amount" name="amount" defaultValue={initial?.amount ?? ""} className="field num" required />
+          <AmountInput id="amount" name="amount" defaultValue={initial?.amount ?? ""} required />
         </div>
       </div>
       <div>
@@ -208,14 +201,13 @@ export function ReceivableForm({ initial }: { initial?: Receivable }) {
         </div>
       </div>
       <p className="hint">Partly paid and paid are set for you when you record money received.</p>
-      <Err state={state} />
-      <button className="btn w-full" disabled={pending}>{pending ? "Saving…" : initial ? "Save" : "Add"}</button>
+      <CommitButton title={initial ? "Save" : "Add"} successTitle="Saved" error={state?.error} />
     </form>
   );
 }
 
 export function ReceiveForm({ id, outstanding, accounts, today }: { id: string; outstanding: number; accounts: Opt[]; today: string }) {
-  const [state, action, pending] = useActionState(receivePayment, undefined);
+  const [state, action] = useActionState(receivePayment, undefined);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="receivable_id" value={id} />
@@ -228,15 +220,14 @@ export function ReceiveForm({ id, outstanding, accounts, today }: { id: string; 
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="recv_amount">Amount</label>
-          <AmountInput id="recv_amount" name="amount" defaultValue={outstanding.toFixed(2)} className="field num" required />
+          <AmountInput id="recv_amount" name="amount" defaultValue={outstanding.toFixed(2)} required />
         </div>
         <div>
           <label className="label" htmlFor="recv_date">Date</label>
           <input id="recv_date" name="date" type="date" defaultValue={today} className="field" required />
         </div>
       </div>
-      <Err state={state} />
-      <button className="btn w-full" disabled={pending}>{pending ? "Saving…" : "Record money received"}</button>
+      <CommitButton title="Record money received" successTitle="Recorded" error={state?.error} />
     </form>
   );
 }
@@ -244,7 +235,7 @@ export function ReceiveForm({ id, outstanding, accounts, today }: { id: string; 
 // ------------------------------------------------------------------ reconcile
 
 export function ReconcileForm({ account }: { account: Account }) {
-  const [state, action, pending] = useActionState(reconcile, undefined);
+  const [state, action] = useActionState(reconcile, undefined);
   const isCard = account.type === "credit_card";
   const isDebt = isCard || account.type === "loan";
   return (
@@ -253,18 +244,17 @@ export function ReconcileForm({ account }: { account: Account }) {
       {isCard && account.credit_limit ? (
         <div>
           <label className="label" htmlFor="available_credit">Available credit your bank app shows</label>
-          <AmountInput id="available_credit" name="available_credit" className="field num" required />
+          <AmountInput id="available_credit" name="available_credit" required />
         </div>
       ) : (
         <div>
           <label className="label" htmlFor="actual_balance">Balance your bank shows</label>
-          <AmountInput allowNegative id="actual_balance" name="actual_balance" className="field num" required />
+          <AmountInput allowNegative id="actual_balance" name="actual_balance" required />
           {isDebt && <p className="hint mt-1.5">Money you owe is negative, e.g. −25000.</p>}
         </div>
       )}
       <p className="hint">Any difference is added as an adjustment dated today, so the app matches your bank.</p>
-      <Err state={state} />
-      <button className="btn w-full" disabled={pending}>{pending ? "Checking…" : "Reconcile"}</button>
+      <CommitButton title="Reconcile" successTitle="Balanced" error={state?.error} />
     </form>
   );
 }

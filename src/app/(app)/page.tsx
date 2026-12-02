@@ -79,7 +79,7 @@ export default async function Home() {
       <section className="px-1 pt-[clamp(1.5rem,6vh,3.5rem)]">
         <h1 className="text-[0.9375rem] font-semibold text-muted">Can spend now</h1>
         <p className={`mt-1.5 text-[2.875rem] ${canSpend < 0 ? "text-out" : ""}`}>
-          <Amount value={canSpend} />
+          <Amount value={canSpend} track="can-spend" />
         </p>
 
         <input type="checkbox" id="how" className="peer sr-only" aria-controls="how-breakdown" />

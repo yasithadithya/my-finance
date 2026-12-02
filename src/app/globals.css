@@ -25,9 +25,6 @@
   --indigo: #5856d6;
   --teal: #30b0c7;
   --gray: #8e8e93;
-  --glass: rgb(255 255 255 / 0.62);
-  --glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.9), inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
-  --glass-shadow: 0 8px 28px -10px rgb(0 0 0 / 0.22);
   --switch-off: rgb(120 120 128 / 0.16);
   color-scheme: light;
 }
@@ -121,21 +118,107 @@ body {
 }
 .money .cents { font-size: 0.55em; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
 
-/* ---------- Liquid Glass ---------- */
-/* Translucent, blurred surface with a bright rim. Opaque when the user asks for less transparency. */
-.glass {
-  background: var(--glass);
-  box-shadow: var(--glass-edge), var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+/* ---------- SwiftPieces foundation (ported from GlassSurface / PieceLiquid / PieceMotion, (c) 2026 Saivion Hayes, MIT + Commons Clause) ---------- */
+/* The five motion tiers and roles, as CSS linear() curves solved from SwiftUI's Spring(duration:bounce:). */
+:root {
+  --sp-tight: linear(0, 0.0229, 0.079, 0.1535, 0.2365, 0.3213, 0.4036, 0.4808, 0.5516, 0.6153, 0.6717, 0.7213, 0.7644, 0.8016, 0.8334, 0.8606, 0.8836, 0.9031, 0.9195, 0.9332, 0.9447, 0.9543, 0.9623, 0.969, 0.9745, 0.979, 0.9828, 0.9859, 0.9884, 0.9905, 0.9923, 0.9937, 0.9948, 0.9958, 0.9966, 0.9972, 0.9977, 0.9982, 0.9985, 0.9988, 1);
+  --sp-tight-ms: 206ms;
+  --sp-responsive: linear(0, 0.0181, 0.0655, 0.1328, 0.2126, 0.2989, 0.387, 0.4734, 0.5555, 0.6317, 0.7009, 0.7624, 0.8162, 0.8623, 0.9013, 0.9335, 0.9597, 0.9805, 0.9965, 1.0085, 1.0171, 1.0229, 1.0264, 1.0281, 1.0283, 1.0276, 1.026, 1.024, 1.0217, 1.0192, 1.0167, 1.0143, 1.012, 1.0099, 1.008, 1.0063, 1.0048, 1.0036, 1.0025, 1.0017, 1);
+  --sp-responsive-ms: 408ms;
+  --sp-elastic: linear(0, 0.0295, 0.1054, 0.2108, 0.3317, 0.4572, 0.5788, 0.691, 0.7899, 0.8737, 0.9417, 0.9944, 1.0331, 1.0594, 1.0752, 1.0825, 1.0831, 1.079, 1.0715, 1.062, 1.0517, 1.0413, 1.0314, 1.0224, 1.0146, 1.0082, 1.003, 0.9991, 0.9963, 0.9944, 0.9934, 0.993, 0.9932, 0.9936, 0.9943, 0.9952, 0.996, 0.9969, 0.9977, 0.9984, 1);
+  --sp-elastic-ms: 686ms;
+  --sp-expressive: linear(0, 0.045, 0.1587, 0.3122, 0.4811, 0.6468, 0.7959, 0.9205, 1.0168, 1.0845, 1.126, 1.1451, 1.1464, 1.1349, 1.1151, 1.0911, 1.066, 1.0424, 1.0218, 1.0052, 0.9928, 0.9845, 0.9798, 0.9782, 0.9789, 0.9812, 0.9845, 0.9881, 0.9918, 0.9951, 0.9979, 1.0001, 1.0017, 1.0026, 1.0031, 1.0032, 1.003, 1.0026, 1.0021, 1.0015, 1);
+  --sp-expressive-ms: 971ms;
+  --sp-calm: linear(0, 0.0201, 0.0716, 0.1436, 0.2274, 0.3164, 0.4058, 0.492, 0.5728, 0.6465, 0.7125, 0.7704, 0.8203, 0.8627, 0.8982, 0.9273, 0.9508, 0.9694, 0.9838, 0.9947, 1.0026, 1.0082, 1.0118, 1.014, 1.015, 1.0151, 1.0147, 1.0138, 1.0126, 1.0113, 1.0099, 1.0086, 1.0073, 1.0061, 1.005, 1.0041, 1.0032, 1.0025, 1.0019, 1.0014, 1);
+  --sp-calm-ms: 675ms;
+  --sp-value: linear(0, 0.0229, 0.079, 0.1535, 0.2365, 0.3213, 0.4036, 0.4808, 0.5516, 0.6153, 0.6717, 0.7213, 0.7644, 0.8016, 0.8334, 0.8606, 0.8836, 0.9031, 0.9195, 0.9332, 0.9447, 0.9543, 0.9623, 0.969, 0.9745, 0.979, 0.9828, 0.9859, 0.9884, 0.9905, 0.9923, 0.9937, 0.9948, 0.9958, 0.9966, 0.9972, 0.9977, 0.9982, 0.9985, 0.9988, 1);
+  --sp-value-ms: 515ms;
+  --sp-morph: linear(0, 0.0201, 0.0716, 0.1436, 0.2274, 0.3164, 0.4058, 0.492, 0.5728, 0.6465, 0.7125, 0.7704, 0.8203, 0.8627, 0.8982, 0.9273, 0.9508, 0.9694, 0.9838, 0.9947, 1.0026, 1.0082, 1.0118, 1.014, 1.015, 1.0151, 1.0147, 1.0138, 1.0126, 1.0113, 1.0099, 1.0086, 1.0073, 1.0061, 1.005, 1.0041, 1.0032, 1.0025, 1.0019, 1.0014, 1);
+  --sp-morph-ms: 540ms;
+  --sp-dismiss: linear(0, 0.0122, 0.0442, 0.0901, 0.1452, 0.2058, 0.2691, 0.3329, 0.3955, 0.4559, 0.5131, 0.5668, 0.6165, 0.6622, 0.7038, 0.7414, 0.7753, 0.8055, 0.8324, 0.8561, 0.877, 0.8953, 0.9113, 0.9252, 0.9371, 0.9475, 0.9563, 0.9639, 0.9703, 0.9757, 0.9803, 0.9842, 0.9874, 0.99, 0.9922, 0.994, 0.9955, 0.9967, 0.9977, 0.9984, 1);
+  --sp-dismiss-ms: 314ms;
+  --sp-split: linear(0, 0.0193, 0.0692, 0.1395, 0.2218, 0.3099, 0.3989, 0.4854, 0.5668, 0.6415, 0.7087, 0.7681, 0.8195, 0.8633, 0.9, 0.9302, 0.9546, 0.974, 0.9889, 1.0001, 1.0082, 1.0138, 1.0173, 1.0192, 1.0199, 1.0197, 1.0188, 1.0174, 1.0158, 1.0141, 1.0123, 1.0106, 1.0089, 1.0074, 1.0061, 1.0048, 1.0038, 1.0029, 1.0021, 1.0015, 1);
+  --sp-split-ms: 819ms;
+  --sp-home: linear(0, 0.0229, 0.0789, 0.1533, 0.2362, 0.3209, 0.4031, 0.4803, 0.5511, 0.6147, 0.6712, 0.7208, 0.7639, 0.8011, 0.833, 0.8602, 0.8833, 0.9028, 0.9192, 0.933, 0.9445, 0.9542, 0.9622, 0.9688, 0.9744, 0.9789, 0.9827, 0.9858, 0.9884, 0.9905, 0.9922, 0.9936, 0.9948, 0.9958, 0.9966, 0.9972, 0.9977, 0.9981, 0.9985, 0.9988, 1);
+  --sp-home-ms: 735ms;
+  /* Liquid distances (pt -> px). */
+  --sp-joined: 4px;
+  --sp-apart: 26px;
+  --sp-merge: 20px;
+  /* Signal = the primary-action tint. The house signal is red; here it is the app blue, since red means money out. */
+  --sp-signal: var(--accent);
+  --sp-on-signal: #ffffff;
+  --sp-ink: #141414;
+  --sp-material: rgb(255 255 255 / 0.72);
+  --sp-rim: rgb(255 255 255 / 0.7);
+  --sp-shadow: 0 5px 20px rgb(0 0 0 / 0.08);
+  --sp-lift: 0 8px 36px rgb(0 0 0 / 0.07);
+  --sp-solid: #f2f2f7;
 }
-/* Tinted glass, like .glassProminent. */
-.glass-tint {
-  background: color-mix(in srgb, var(--accent) 88%, transparent);
-  color: var(--on-accent);
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.45), inset 0 0 0 0.5px rgb(255 255 255 / 0.15),
-    0 8px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent);
-  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sp-ink: #f4f3ef;
+    --sp-material: rgb(37 37 39 / 0.72);
+    --sp-rim: rgb(255 255 255 / 0.14);
+    --sp-shadow: 0 5px 20px rgb(0 0 0 / 0.32);
+    --sp-lift: none;
+    --sp-solid: #1c1c1e;
+  }
 }
+
+/* .sp-glass: one liquid glass shape (the PieceLiquid fallback + GlassSurface's top light and specular edge).
+   Add --sp-tint to flood it with a colour; .sp-press makes it sink under the finger with light pooling there. */
+.sp-glass {
+  position: relative; isolation: isolate;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%),
+    linear-gradient(color-mix(in srgb, var(--sp-tint, transparent) 88%, transparent), color-mix(in srgb, var(--sp-tint, transparent) 88%, transparent)),
+    var(--sp-material);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),          /* specular top edge */
+    inset 0 0 0 0.5px var(--sp-rim),               /* light rim */
+    inset 0 0 0 1px rgb(127 127 127 / 0.08),       /* faint primary edge for light grounds */
+    var(--sp-shadow);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  transition:
+    background var(--sp-responsive-ms) var(--sp-responsive),
+    scale var(--sp-elastic-ms) var(--sp-elastic),
+    opacity var(--sp-morph-ms) var(--sp-morph), filter var(--sp-morph-ms) var(--sp-morph);
+}
+/* Press: sinks level to 0.96 on the tight spring (no overshoot), back up on the elastic one; light pools under the finger. */
+.sp-press::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.1) 70%);
+  opacity: 0; transition: opacity var(--sp-elastic-ms) var(--sp-elastic);
+}
+.sp-press:active:not(:disabled) { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+.sp-press:active:not(:disabled)::after { opacity: 1; transition: opacity var(--sp-tight-ms) var(--sp-tight); }
+/* Disabled: faded and desaturated. */
+.sp-glass:disabled, .sp-glass[aria-disabled="true"] { opacity: 0.45; filter: saturate(0.2); }
+/* A liquid group floats on one soft lift in light mode. */
+.sp-group { filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.07)); }
+@media (prefers-color-scheme: dark) { .sp-group { filter: none; } }
+/* Reduce Transparency: a solid fill, the tint opaque over it. */
+@media (prefers-reduced-transparency: reduce) {
+  .sp-glass {
+    background: linear-gradient(var(--sp-tint, transparent), var(--sp-tint, transparent)), var(--sp-solid);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+/* Reduce Motion: every settle becomes a short spring with no overshoot. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sp-responsive: ease-out; --sp-responsive-ms: 250ms;
+    --sp-elastic: ease-out; --sp-elastic-ms: 250ms;
+    --sp-expressive: ease-out; --sp-expressive-ms: 240ms;
+    --sp-morph: ease-out; --sp-morph-ms: 250ms;
+    --sp-split: ease-out; --sp-split-ms: 200ms;
+    --sp-home: ease-in; --sp-home-ms: 180ms;
+    --sp-calm: ease-out; --sp-calm-ms: 200ms;
+    --sp-dismiss: ease-in; --sp-dismiss-ms: 180ms;
+  }
+}
+
 
 /* ---------- Navigation bar: large title that collapses into a centred inline title ---------- */
 .appbar {
@@ -162,56 +245,89 @@ body {
 .title-area { padding: 0.25rem 0.25rem 0.5rem; }
 .large-title { font-size: 2.125rem; line-height: 1.2; font-weight: 700; letter-spacing: 0.01em; }
 
-/* ---------- Inputs ---------- */
+/* ---------- Inputs: FormField (SwiftPieces, ported) ---------- */
+/* A 56pt liquid glass block, radius 18, padding 16. A 2pt ink ring sits 3pt in from the edge while focused. */
 .field {
-  width: 100%;
-  background: var(--surface);
-  border: 0;
-  border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
-  min-height: 2.75rem;
-  color: var(--text);
-  font-size: 1.0625rem;
-  box-shadow: inset 0 0 0 1.5px transparent;
-  transition: box-shadow 0.15s, background-color 0.15s;
+  width: 100%; min-height: 56px; border: 0; border-radius: 18px; padding: 8px 16px;
+  color: var(--sp-ink); font-size: 17px; font-weight: 400;
+  background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--sp-material);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px var(--sp-rim), inset 0 0 0 1px rgb(127 127 127 / 0.08), var(--sp-shadow);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  outline: 2px solid transparent; outline-offset: -5px;
+  transition: outline-color var(--sp-responsive-ms) var(--sp-responsive);
 }
-.card .field, .panel .field, .ledger .field { background: var(--fill); }
-.field::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
-.field:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.field[readonly] { color: var(--muted); }
-/* Pop-up button: up/down chevrons like a SwiftUI Picker in menu style. */
+.card .field, .panel .field, .ledger .field { background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--fill); box-shadow: inset 0 0 0 0.5px var(--sp-rim); }
+.field:focus { outline-color: var(--sp-ink); }
+.field::placeholder { color: color-mix(in srgb, #5c5a56 70%, transparent); }
+.field[readonly] { color: #5c5a56; }
+@media (prefers-reduced-transparency: reduce) { .field { background: var(--sp-solid); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* Pop-up and date fields: the value sits under its caption, with up/down chevrons on the end. */
 select.field {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.9rem center;
-  padding-right: 2.5rem;
+  appearance: none; padding-right: 2.5rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c5a56' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center,
+    linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--sp-material);
 }
-/* Form section header (footnote, uppercase) and footer. */
+/* The floating label: a field right after its <label class="label"> takes the label inside, resting as the
+   placeholder (body size, centred) and gliding up into a caption on focus or once filled. */
+:where(div):has(> .label + .field) { position: relative; }
+:where(div):has(> .label + .field) > .label {
+  position: absolute; z-index: 1; left: 16px; right: 16px; top: 8px; margin: 0; padding: 0;
+  font-size: 17px; line-height: 1.2; font-weight: 400; letter-spacing: 0; text-transform: none; color: #5c5a56;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  transform-origin: left top; scale: 0.706;
+  transition: scale var(--sp-responsive-ms) var(--sp-responsive), translate var(--sp-responsive-ms) var(--sp-responsive);
+}
+@media (prefers-color-scheme: dark) { :where(div):has(> .label + .field) > .label, .field[readonly] { color: #a6a49f; } }
+:where(div):has(> .label + .field) > .field { padding-top: 25px; padding-bottom: 7px; }
+/* Resting: empty and not focused, the label is the placeholder. */
+:where(div):has(> .label + .field:placeholder-shown:not(:focus)) > .label { scale: 1; translate: 0 9px; }
+:where(div):has(> .label + .field:not(:focus)) > .field::placeholder { color: transparent; }
+/* Form section caption (used above amount fields and groups), and help text. */
 .label {
-  display: block; font-size: 0.8125rem; font-weight: 400; color: var(--muted);
-  text-transform: uppercase; letter-spacing: 0.01em;
-  margin-bottom: 0.4rem; padding-inline: 1rem;
+  display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #5c5a56;
+  margin-bottom: 10px; padding-inline: 4px;
 }
+@media (prefers-color-scheme: dark) { .label { color: #a6a49f; } }
 .hint { font-size: 0.8125rem; color: var(--muted); padding-inline: 1rem; line-height: 1.4; }
 
-/* iOS toggle. Works on a plain checkbox, so forms still post "on". The knob stretches while pressed. */
+/* LiquidSwitch (SwiftPieces, ported). Still a plain checkbox, so forms post "on".
+   52x32 glass track, 28pt thumb. The thumb's edge facing the move leads on the tight spring and the far edge follows on
+   the responsive one, so it stretches across and gathers in, while the tint floods the track out of it. It swells 6pt
+   toward the middle while pressed. */
 .switch {
   appearance: none; -webkit-appearance: none; flex-shrink: 0; cursor: pointer;
-  position: relative; width: 3.1875rem; height: 1.9375rem; border-radius: 999px;
-  background: var(--switch-off); transition: background-color 0.25s;
+  position: relative; width: 52px; height: 32px; border-radius: 999px;
+  background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--sp-material);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px var(--sp-rim), inset 0 0 0 1px rgb(127 127 127 / 0.1);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  transition: opacity var(--sp-morph-ms) var(--sp-morph);
+}
+.card .switch, .switch-row .switch { background: var(--fill-2); }
+.switch::before {
+  content: ""; position: absolute; left: 0; top: 0; height: 32px; width: 32px; border-radius: 999px;
+  background: var(--sp-signal); opacity: 0;
+  transition: width var(--sp-responsive-ms) var(--sp-responsive), opacity var(--sp-responsive-ms) var(--sp-responsive);
 }
 .switch::after {
-  content: ""; position: absolute; top: 0.125rem; left: 0.125rem;
-  width: 1.6875rem; height: 1.6875rem; border-radius: 999px; background: #fff;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16), 0 3px 1px rgb(0 0 0 / 0.1);
-  transition: transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.2s;
+  content: ""; position: absolute; top: 2px; height: 28px; left: 2px; right: 22px; border-radius: 999px;
+  background: #fff; box-shadow: 0 1.5px 6px rgb(0 0 0 / 0.18);
+  /* Turning off: the left edge leads. */
+  transition: left var(--sp-tight-ms) var(--sp-tight), right var(--sp-responsive-ms) var(--sp-responsive);
 }
-.switch:active::after { width: 2.125rem; }
-.switch:checked { background: var(--green); }
-.switch:checked::after { transform: translateX(1.25rem); }
-.switch:checked:active::after { transform: translateX(0.8125rem); }
-.switch:disabled { opacity: 0.4; cursor: default; }
+@media (prefers-color-scheme: dark) { .switch::after { background: #f4f3ef; } }
+.switch:active:not(:disabled)::after { right: 16px; }
+.switch:checked::before {
+  width: 52px; opacity: 1;
+  transition: width var(--sp-tight-ms) var(--sp-tight), opacity var(--sp-tight-ms) var(--sp-tight);
+}
+.switch:checked::after {
+  left: 22px; right: 2px;
+  /* Turning on: the right edge leads. */
+  transition: right var(--sp-tight-ms) var(--sp-tight), left var(--sp-responsive-ms) var(--sp-responsive);
+}
+.switch:checked:active:not(:disabled)::after { left: 16px; }
+.switch:disabled { opacity: 0.45; cursor: default; }
 /* A list row holding a label on the left and a toggle on the right. */
 .switch-row {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -219,30 +335,32 @@ select.field {
 }
 .card .switch-row { background: var(--fill); }
 
-/* ---------- Buttons ---------- */
-/* .btn = borderedProminent capsule; .btn-ghost = bordered (grey fill, tinted label). */
+/* ---------- Buttons: GlassSurface (SwiftPieces, ported) ---------- */
+/* .btn = signal-tinted glass capsule; .btn-ghost = clear glass with signal ink; .btn-tonal = lightly tinted glass.
+   Each sinks to 0.96 under the finger on the tight spring and springs back on the elastic one. */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-  min-height: 3.125rem; border-radius: 999px; padding: 0.75rem 1.25rem;
-  font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em;
-  background: var(--accent); color: var(--on-accent);
-  transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.15s, background-color 0.15s;
+  --sp-tint: var(--sp-signal);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 56px; border-radius: 999px; padding: 11px 28px;
+  font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--sp-on-signal);
+  background:
+    linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%),
+    linear-gradient(color-mix(in srgb, var(--sp-tint) 88%, transparent), color-mix(in srgb, var(--sp-tint) 88%, transparent)),
+    var(--sp-material);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px var(--sp-rim), inset 0 0 0 1px rgb(127 127 127 / 0.08), var(--sp-shadow);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  transition: scale var(--sp-elastic-ms) var(--sp-elastic), opacity var(--sp-morph-ms) var(--sp-morph), filter var(--sp-morph-ms) var(--sp-morph);
 }
-.btn:active { transform: scale(0.97); opacity: 0.75; }
-.btn:disabled { opacity: 0.4; }
-.btn-sm { min-height: 2.25rem; padding: 0.4rem 0.95rem; font-size: 0.9375rem; }
-.btn-ghost { background: var(--fill); color: var(--accent); }
-.btn-tonal { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+.btn:active:not(:disabled) { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+.btn:disabled { opacity: 0.45; filter: saturate(0.2); }
+.btn-sm { min-height: 40px; padding: 8px 16px; font-size: 15px; }
+.btn-ghost { --sp-tint: transparent; color: var(--sp-signal); }
+.btn-tonal { --sp-tint: color-mix(in srgb, var(--sp-signal) 18%, transparent); color: var(--sp-signal); }
+@media (prefers-reduced-transparency: reduce) {
+  .btn { background: linear-gradient(var(--sp-tint), var(--sp-tint)), var(--sp-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
 .btn-icon {
-  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; flex-shrink: 0;
-  color: var(--text);
-  transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.15s;
-}
-.btn-icon:active { transform: scale(0.9); opacity: 0.7; }
-/* In the navigation bar, icon buttons are round glass (iOS 26). */
-.appbar .btn-icon {
-  background: var(--glass); box-shadow: var(--glass-edge), 0 4px 16px -8px rgb(0 0 0 / 0.25);
-  backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0; color: var(--text);
 }
 .link { color: var(--accent); font-weight: 400; }
 .link:active { opacity: 0.5; }
@@ -286,57 +404,62 @@ select.field {
 
 /* Filter capsules (History). */
 .pill {
-  flex-shrink: 0; border-radius: 999px; padding: 0.45rem 0.95rem; font-size: 0.9375rem; font-weight: 500;
-  background: var(--fill); color: var(--text); transition: background-color 0.15s, color 0.15s;
+  flex-shrink: 0; border-radius: 999px; padding: 0.45rem 0.95rem; font-size: 0.9375rem; font-weight: 600;
+  background: var(--sp-material); box-shadow: inset 0 0 0 0.5px var(--sp-rim), var(--sp-shadow); color: var(--sp-ink);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
 }
 .pill:active { opacity: 0.7; }
 .pill[aria-current="true"] { background: var(--text); color: var(--bg); }
 
-/* Segmented control (iOS 26: capsule track with a raised thumb). */
-.seg { position: relative; display: grid; border-radius: 999px; background: var(--fill); padding: 0.1875rem; }
-.seg-thumb {
-  position: absolute; top: 0.1875rem; bottom: 0.1875rem; left: 0.1875rem; border-radius: 999px;
-  background: var(--surface); box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
-  transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1);
+/* GlassSegments (SwiftPieces, ported). A 40pt row in a 3pt-inset glass track; the signal-tinted glass indicator moves
+   edge by edge (the edge facing the new segment on the tight spring, the far one on the responsive spring) and
+   carries the row in the selected ink, so the colour flips exactly under its edge. Container units keep the inner
+   ink row aligned with the track while the indicator moves. */
+.glass-seg {
+  container-type: inline-size; position: relative; padding: 3px; border-radius: 999px;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer;
 }
-/* A segment that is a <label> around a radio, for forms without JS. */
-.seg-opt { border-radius: 999px; text-align: center; cursor: pointer; transition: background-color 0.2s; }
-.seg-opt:has(:checked) {
-  background: var(--surface); font-weight: 600;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+.seg-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 40px; }
+.seg-label {
+  display: grid; place-items: center; padding: 0 8px; min-width: 0;
+  font-size: 15px; font-weight: 600; color: #5c5a56; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.seg-opt:has(:focus-visible) { outline: 2px solid var(--accent); }
-@media (prefers-color-scheme: dark) {
-  .seg-thumb, .seg-opt:has(:checked) { background: #636366; }
+@media (prefers-color-scheme: dark) { .seg-label { color: #a6a49f; } }
+.seg-label button { all: unset; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.seg-label button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.seg-indicator {
+  --sp-tint: var(--sp-signal);
+  position: absolute; top: 3px; bottom: 3px; overflow: hidden; border-radius: 999px; pointer-events: none;
+  left: calc(3px + var(--lo) * 100cqw / var(--n));
+  right: calc(3px + (var(--n) - var(--hi)) * 100cqw / var(--n));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 6px rgb(0 0 0 / 0.08);
+  transition: left var(--sp-responsive-ms) var(--sp-responsive), right var(--sp-tight-ms) var(--sp-tight),
+    scale var(--sp-elastic-ms) var(--sp-elastic), box-shadow var(--sp-elastic-ms) var(--sp-elastic);
 }
-
-/* Round checkmark (paid / not paid), like Reminders. */
-.tick {
-  display: grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 999px;
-  border: 1.75px solid var(--chevron); color: transparent;
-  transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.15s, border-color 0.15s;
+.seg-ink {
+  position: absolute; top: 0; bottom: 0; width: 100cqw;
+  left: calc(var(--lo) * -100cqw / var(--n));
+  transition: left var(--sp-responsive-ms) var(--sp-responsive);
 }
-.tick:active { transform: scale(0.85); }
-.tick.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.tick.is-pending { color: var(--accent); cursor: progress; }
-.tick.on.is-pending { color: var(--on-accent); }
-
-/* Activity indicator for buttons that are saving. Takes the text colour. */
-.spinner {
-  display: inline-block; flex-shrink: 0; width: 1.1em; height: 1.1em; border-radius: 999px;
-  border: 2.25px solid currentColor; border-right-color: transparent; opacity: 0.85;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-.btn.is-pending { opacity: 0.75; cursor: progress; }
+.seg-ink .seg-label { color: var(--sp-on-signal); }
+/* Moving back: the left edge leads. */
+.glass-seg.is-back .seg-indicator { transition: left var(--sp-tight-ms) var(--sp-tight), right var(--sp-responsive-ms) var(--sp-responsive), scale var(--sp-elastic-ms) var(--sp-elastic), box-shadow var(--sp-elastic-ms) var(--sp-elastic); }
+.glass-seg.is-back .seg-ink { transition: left var(--sp-tight-ms) var(--sp-tight); }
+/* Grabbed: lifts to 1.04 on a deeper shadow and follows the finger directly. */
+.glass-seg.is-dragging .seg-indicator { scale: 1.04; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 5px 20px rgb(0 0 0 / 0.2); transition: scale var(--sp-tight-ms) var(--sp-tight), box-shadow var(--sp-tight-ms) var(--sp-tight); }
+.glass-seg.is-dragging .seg-ink { transition: none; }
+@media (prefers-reduced-motion: reduce) { .glass-seg.is-dragging .seg-indicator { scale: 1; } }
 
 /* Small capsule link (Net position, Breakdown). */
 .tonal-pill {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.9375rem;
-  background: var(--fill); transition: opacity 0.15s;
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px;
+  border-radius: 999px; padding: 0 16px; font-size: 15px; font-weight: 600;
+  background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--sp-material);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px var(--sp-rim), var(--sp-shadow);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  transition: scale var(--sp-elastic-ms) var(--sp-elastic);
 }
-.tonal-pill:active { opacity: 0.6; }
+.tonal-pill:active { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
 
 .notice { display: flex; align-items: center; gap: 0.5rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.9375rem; }
 
@@ -347,18 +470,355 @@ details > summary::-webkit-details-marker { display: none; }
 .meter { height: 0.25rem; border-radius: 999px; background: var(--fill-2); overflow: hidden; }
 .meter > span, .meter > div { display: block; height: 100%; border-radius: inherit; }
 
-/* ---------- Floating Liquid Glass tab bar ---------- */
-.navbar {
-  background: var(--glass); box-shadow: var(--glass-edge), var(--glass-shadow);
-  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
-}
-/* The selected tab sits in a soft lens. */
-.tab-lens { background: var(--fill); }
 
-/* Reduce Transparency: glass turns opaque. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .navbar, .appbar .btn-icon { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .glass-tint { background: var(--accent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* ---------- AmountField (SwiftPieces, ported) ---------- */
+.amount-field { position: relative; min-width: 0; }
+.amount-caption {
+  display: block; text-align: center; margin-bottom: 8px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #5c5a56;
+  transition: color var(--sp-responsive-ms) var(--sp-responsive);
+}
+.amount-field.is-hero.is-focused .amount-caption { color: var(--text); }
+@media (prefers-color-scheme: dark) { .amount-caption { color: #a6a49f; } }
+.amount-box { position: relative; display: flex; min-width: 0; }
+.is-hero .amount-box { justify-content: center; padding: 4px 0; }
+/* Compact: a 56pt liquid glass block, radius 18, with a 2pt ring 3pt in while focused. */
+.amount-field.is-compact { border-radius: 18px; min-height: 56px; display: flex; align-items: center; padding: 8px 18px; }
+.amount-field.is-compact::before {
+  content: ""; position: absolute; inset: 3px; border-radius: 15px; pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--text); opacity: 0; transition: opacity var(--sp-responsive-ms) var(--sp-responsive);
+}
+.amount-field.is-compact.is-focused::before { opacity: 1; }
+.amount-figure {
+  display: inline-flex; align-items: baseline; white-space: nowrap; font-weight: 600;
+  font-size: 22px; line-height: 1.2; transform-origin: left center;
+  transition: scale var(--sp-value-ms) var(--sp-value);
+}
+.is-hero .amount-figure { font-size: 72px; letter-spacing: -1px; transform-origin: center; }
+.amount-symbol { color: #5c5a56; margin-right: 0.18em; font-size: 0.62em; }
+@media (prefers-color-scheme: dark) { .amount-symbol, .amount-digits.is-empty { color: #a6a49f; } }
+.amount-digits.is-empty { color: #5c5a56; }
+.amount-digit { display: inline-block; animation: digit-in var(--sp-value-ms) var(--sp-value) both; }
+@keyframes digit-in { from { translate: 0 0.45em; opacity: 0; filter: blur(4px); } }
+/* The blinking signal caret, right after the digits; shown at once on a keystroke. */
+.amount-caret {
+  display: inline-block; width: 0; height: 26px; margin: 0; align-self: center; border-radius: 999px;
+  background: var(--sp-signal); opacity: 0;
+}
+.is-hero .amount-caret { height: calc(72px * 0.78); }
+.is-focused .amount-caret { width: 2px; margin: 0 2px; animation: caret-blink 1.06s steps(1) infinite; }
+.is-hero.is-focused .amount-caret { width: 3px; margin: 0 3px; }
+@keyframes caret-blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+.amount-input {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; color: transparent; caret-color: transparent;
+  background: transparent; border: 0; font-size: 16px; cursor: text;
+}
+/* A refused key knocks the figure (or the compact block) once: -8, +6, -4, +2, rest. */
+.amount-box[data-knock] { animation: knock 0.38s both; }
+@keyframes knock {
+  16% { translate: -8px; } 34% { translate: 6px; } 53% { translate: -4px; } 68% { translate: 2px; } 100% { translate: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amount-digit { animation: none; }
+  .amount-box[data-knock] { animation: knock-dim 0.32s both; }
+  @keyframes knock-dim { 0%, 60% { opacity: 0.3; } }
+}
+
+
+/* ---------- CommitButton (SwiftPieces, ported) ---------- */
+/* House tints: signal to act, sage once done, butter on an error. */
+:root { --sp-sage: #00c4a7; --sp-butter: #ffc21a; }
+.commit { all: unset; display: block; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.commit:focus-visible .commit-capsule { outline: 2px solid var(--accent); outline-offset: 3px; }
+.commit-row { display: flex; justify-content: center; align-items: center; width: 100%; }
+.commit-capsule {
+  --sp-tint: var(--sp-signal);
+  display: grid; place-items: center; flex: none; max-width: 100%;
+  min-height: 56px; padding: 11px 28px; border-radius: 999px; box-sizing: border-box;
+  color: var(--sp-on-signal); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; text-align: center;
+  transition: width var(--sp-morph-ms) var(--sp-morph), background var(--sp-morph-ms) var(--sp-morph),
+    color var(--sp-morph-ms) var(--sp-morph), scale var(--sp-elastic-ms) var(--sp-elastic);
+}
+.commit:active:not(:disabled) .commit-capsule { scale: 0.97; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+.commit.is-plain .commit-capsule { --sp-tint: transparent; color: var(--sp-signal); }
+.commit.is-success .commit-capsule { --sp-tint: var(--sp-sage); color: var(--sp-ink-on-tint, #141414); }
+.commit.is-error .commit-capsule { --sp-tint: var(--sp-butter); color: #141414; }
+.commit-label { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.commit.is-error .commit-label { white-space: normal; }
+/* The label morphs: the old words blur out as the new ones sharpen in. */
+.commit-text { animation: commit-swap var(--sp-morph-ms) var(--sp-morph) both; }
+.commit-check-inline { animation: commit-swap var(--sp-morph-ms) var(--sp-morph) both; }
+@keyframes commit-swap { from { opacity: 0; filter: blur(6px); } }
+/* The bubble's slot opens as it buds out of the capsule's end and closes as it melts home. */
+.commit-slot {
+  position: relative; flex: none; width: 0; height: 56px;
+  transition: width var(--sp-home-ms) var(--sp-home);
+}
+.commit-slot.is-out { width: calc(56px + var(--sp-joined)); transition: width var(--sp-split-ms) var(--sp-split); }
+.commit-bubble {
+  position: absolute; right: 0; top: 0; width: 56px; height: 56px; border-radius: 999px;
+  display: grid; place-items: center; color: #141414;
+  translate: -28px 0; scale: 0.72; opacity: 0;
+  transition: translate var(--sp-home-ms) var(--sp-home), scale var(--sp-home-ms) var(--sp-home),
+    opacity var(--sp-home-ms) var(--sp-home), background var(--sp-morph-ms) var(--sp-morph);
+}
+.commit-slot.is-out .commit-bubble {
+  translate: 0 0; scale: 1; opacity: 1;
+  transition: translate var(--sp-split-ms) var(--sp-split), scale var(--sp-split-ms) var(--sp-split),
+    opacity 0.2s, background var(--sp-morph-ms) var(--sp-morph);
+}
+.commit.is-success .commit-bubble { --sp-tint: var(--sp-sage); }
+.commit.is-error .commit-bubble { --sp-tint: var(--sp-butter); }
+/* The ring: a spinning 28% arc on a faint track; on success it closes into a full ring and the check draws. */
+.commit-ring { overflow: visible; }
+.commit-track { fill: none; stroke: color-mix(in srgb, var(--text) 14%, transparent); stroke-width: 3; }
+.commit-arc {
+  fill: none; stroke: var(--sp-signal); stroke-width: 3; stroke-linecap: round;
+  stroke-dasharray: 28 100; transform-origin: 13px 13px; rotate: -90deg;
+  animation: commit-spin 1s linear infinite;
+  transition: stroke-dasharray var(--sp-morph-ms) var(--sp-morph), stroke var(--sp-morph-ms) var(--sp-morph);
+}
+@keyframes commit-spin { from { rotate: -90deg; } to { rotate: 270deg; } }
+.commit-check { fill: none; stroke: #141414; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.commit.is-success .commit-track { stroke: rgb(20 20 20 / 0.22); }
+.commit.is-success .commit-arc { stroke: #141414; stroke-dasharray: 100 100; animation-play-state: paused; }
+.commit.is-success .commit-check { stroke-dashoffset: 0; transition: stroke-dashoffset var(--sp-calm-ms) var(--sp-calm) 0.26s; }
+.commit.is-success .commit-ring { animation: commit-pop var(--sp-expressive-ms) var(--sp-expressive) 0.26s both; }
+@keyframes commit-pop { 40% { scale: 1.18; } }
+/* An error knocks the button once. */
+.commit-row[data-shake] { animation: commit-shake 0.38s both; }
+@keyframes commit-shake { 16% { translate: -10px; } 34% { translate: 7.5px; } 53% { translate: -5px; } 68% { translate: 2.5px; } 100% { translate: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .commit-arc { animation: commit-breathe 1.2s ease-in-out infinite; }
+  @keyframes commit-breathe { 50% { opacity: 0.35; } }
+  .commit-row[data-shake], .commit.is-success .commit-ring { animation: none; }
+}
+
+
+/* ---------- FilterRail (SwiftPieces, ported) ---------- */
+.rail {
+  margin-inline: -1rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  padding-block: 12px; margin-block: -12px; /* room for the glass shadows */
+}
+.rail::-webkit-scrollbar { display: none; }
+/* Edges fade only when content runs past them. */
+.rail.fade-start { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px); mask-image: linear-gradient(to right, transparent, #000 28px); }
+.rail.fade-end { -webkit-mask-image: linear-gradient(to left, transparent, #000 28px); mask-image: linear-gradient(to left, transparent, #000 28px); }
+.rail.fade-start.fade-end {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+.rail-content { position: relative; display: flex; gap: var(--sp-apart); width: max-content; padding-inline: 16px; }
+.rail-chip, .rail-face {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; white-space: nowrap;
+  font-size: 15px; font-weight: 600; color: var(--sp-ink);
+}
+.rail-chip { flex: none; }
+/* The puck: signal glass whose edges travel on their own springs, the one facing the pick leading. */
+.rail-puck {
+  --sp-tint: var(--sp-signal);
+  position: absolute; top: 0; height: 40px; border-radius: 999px; overflow: hidden; pointer-events: none;
+  left: var(--lo); right: calc(100% - var(--hi));
+  transition: left var(--sp-responsive-ms) var(--sp-responsive) 40ms, right var(--sp-responsive-ms) var(--sp-responsive);
+}
+.rail-puck.is-back { transition: left var(--sp-responsive-ms) var(--sp-responsive), right var(--sp-responsive-ms) var(--sp-responsive) 40ms; }
+/* The same labels in the selected ink, held still under the moving puck so the ink flips at its edge. */
+.rail-ink {
+  position: absolute; top: 0; display: flex; gap: var(--sp-apart); padding-inline: 16px; width: max-content;
+  left: calc(-1 * var(--lo));
+}
+.rail-puck.is-forward .rail-ink { transition: left var(--sp-responsive-ms) var(--sp-responsive) 40ms; }
+.rail-puck.is-back .rail-ink { transition: left var(--sp-responsive-ms) var(--sp-responsive); }
+.rail-ink .rail-face { color: var(--sp-on-signal); }
+
+
+/* ---------- TaskRow check (SwiftPieces, ported) ---------- */
+.task-check { all: unset; display: grid; place-items: center; width: 44px; height: 44px; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.task-check:focus-visible .task-bubble { outline: 2px solid var(--accent); outline-offset: 3px; }
+.task-check:active:not(:disabled) .task-bubble { scale: 0.9; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+.task-check.is-pending { cursor: progress; }
+.task-bubble {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; flex: none;
+  transition: background var(--sp-dismiss-ms) var(--sp-dismiss), scale var(--sp-elastic-ms) var(--sp-elastic);
+}
+/* Clear glass alone can vanish on a light card; the ring keeps an open check a visible target. */
+.task-bubble::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px rgb(92 90 86 / 0.45); transition: opacity var(--sp-dismiss-ms) var(--sp-dismiss);
+}
+.task-bubble.is-done { --sp-tint: var(--sp-sage); transition: background var(--sp-expressive-ms) var(--sp-expressive); }
+.task-bubble.is-done::before { opacity: 0; }
+.task-stamp { position: absolute; inset: 0; border-radius: inherit; background: #141414; opacity: 0; }
+.task-bubble svg { position: relative; }
+.task-mark {
+  fill: none; stroke: #141414; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
+  transition: stroke-dashoffset var(--sp-dismiss-ms) var(--sp-dismiss), opacity var(--sp-dismiss-ms) var(--sp-dismiss);
+}
+.task-bubble.is-done .task-mark { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.3s ease-out, opacity 0s; }
+/* Completing: the bubble flashes into an ink stamp with the check drawn in the tint, pops, then settles to sage. */
+.is-completing .task-stamp { animation: task-stamp 0.9s both; }
+.is-completing .task-mark { animation: task-mark-ink 0.9s both; }
+.is-completing .task-bubble { animation: task-pop var(--sp-expressive-ms) var(--sp-expressive) both; }
+@keyframes task-stamp { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes task-mark-ink { 0%, 45% { stroke: var(--sp-sage); } 100% { stroke: #141414; } }
+@keyframes task-pop { 35% { scale: 1.2; } }
+/* Still saving after the stamp: a thin spinning ring around the bubble, so it reads as working. */
+.task-spin { position: absolute !important; inset: -4px; opacity: 0; pointer-events: none; transition: opacity 0.2s 0.5s; }
+.task-spin circle { fill: none; stroke: var(--sp-signal); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 22 100; transform-origin: 18px 18px; animation: commit-spin 0.9s linear infinite; }
+.is-pending .task-spin { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .is-completing .task-stamp, .is-completing .task-mark, .is-completing .task-bubble { animation: none; }
+  .task-spin circle { animation: commit-breathe 1.2s ease-in-out infinite; }
+}
+
+
+/* ---------- HoldToConfirm (SwiftPieces, ported) ---------- */
+.htc { all: unset; display: block; width: 100%; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.htc:focus-visible .htc-capsule { outline: 2px solid var(--accent); outline-offset: 3px; }
+.htc:disabled { cursor: progress; }
+.htc-row { display: flex; align-items: center; }
+.htc-capsule {
+  container-type: inline-size; position: relative; flex: 1; min-width: 0; height: 60px; border-radius: 999px; overflow: hidden;
+  transition: background var(--sp-morph-ms) var(--sp-morph);
+}
+.htc-face { position: absolute; inset: 0; display: flex; align-items: center; }
+.htc-label {
+  flex: 1; text-align: center; padding: 0 30px 0 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 17px; font-weight: 600; color: var(--sp-ink); animation: commit-swap var(--sp-morph-ms) var(--sp-morph) both;
+}
+.htc-puck-icon { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; display: grid; place-items: center; color: #fff; }
+/* Three dots at 25, 50 and 75% that swell as the fill passes them. */
+.htc-dots i {
+  position: absolute; bottom: 7px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--sp-ink) 30%, transparent);
+  transition: scale var(--sp-responsive-ms) var(--sp-responsive);
+}
+.htc-dots i:nth-child(1) { left: calc(60px + (100cqw - 60px) * 0.25); }
+.htc-dots i:nth-child(2) { left: calc(60px + (100cqw - 60px) * 0.5); }
+.htc-dots i:nth-child(3) { left: calc(60px + (100cqw - 60px) * 0.75); }
+.htc.is-holding .htc-dots i { scale: 1.6; }
+.htc.is-holding .htc-dots i:nth-child(1) { transition-delay: 0.3s; }
+.htc.is-holding .htc-dots i:nth-child(2) { transition-delay: 0.6s; }
+.htc.is-holding .htc-dots i:nth-child(3) { transition-delay: 0.9s; }
+/* The channel: at rest exactly the puck; it wells out to the capsule's height at touch-down and sweeps to the end
+   over the hold, then drains back into the puck on an early release (calm, no bounce). */
+.htc-fill {
+  position: absolute; left: 6px; top: 6px; bottom: 6px; width: 48px; border-radius: 999px; overflow: hidden;
+  background: var(--htc-tint);
+  transition: width var(--sp-home-ms) var(--sp-home), top var(--sp-dismiss-ms) var(--sp-dismiss),
+    bottom var(--sp-dismiss-ms) var(--sp-dismiss), left var(--sp-dismiss-ms) var(--sp-dismiss), background var(--sp-morph-ms) var(--sp-morph);
+}
+.htc-ink { left: -6px; top: -6px; bottom: auto; height: 60px; width: 100cqw; transition: left var(--sp-dismiss-ms) var(--sp-dismiss), top var(--sp-dismiss-ms) var(--sp-dismiss); }
+.htc-ink .htc-label { color: #fff; }
+.htc-ink .htc-dots i { background: rgb(255 255 255 / 0.6); }
+.htc.is-holding .htc-fill, .htc.is-committed .htc-fill {
+  top: 0; bottom: 0; left: 0; width: 100cqw;
+  transition: width 1.2s linear, top var(--sp-tight-ms) var(--sp-tight), bottom var(--sp-tight-ms) var(--sp-tight), left var(--sp-tight-ms) var(--sp-tight), background var(--sp-morph-ms) var(--sp-morph);
+}
+.htc.is-holding .htc-ink, .htc.is-committed .htc-ink { left: 0; top: 0; transition: left var(--sp-tight-ms) var(--sp-tight), top var(--sp-tight-ms) var(--sp-tight); }
+.htc.is-committed .htc-fill { background: var(--sp-sage); }
+.htc.is-committed .htc-ink .htc-label, .htc.is-committed .htc-puck-icon { color: #141414; }
+.htc:active .htc-capsule { scale: 0.98; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+/* The sage check bubble buds out of the capsule's end on completion. */
+.htc-slot { position: relative; flex: none; width: 0; height: 60px; transition: width var(--sp-home-ms) var(--sp-home); }
+.htc-slot.is-out { width: calc(60px + var(--sp-joined)); transition: width var(--sp-split-ms) var(--sp-split); }
+.htc-bubble {
+  --sp-tint: var(--sp-sage); position: absolute; right: 0; top: 0; width: 60px; height: 60px; border-radius: 999px;
+  display: grid; place-items: center; translate: -30px 0; scale: 0.72; opacity: 0;
+  transition: translate var(--sp-home-ms) var(--sp-home), scale var(--sp-home-ms) var(--sp-home), opacity var(--sp-home-ms) var(--sp-home);
+}
+.htc-slot.is-out .htc-bubble { translate: 0 0; scale: 1; opacity: 1; transition: translate var(--sp-split-ms) var(--sp-split), scale var(--sp-split-ms) var(--sp-split), opacity 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .htc.is-holding .htc-fill { transition-duration: 0.6s, 0s, 0s, 0s, 0s; }
+}
+
+
+/* ---------- Odometer (SwiftPieces, ported) ---------- */
+.odo { display: inline-flex; align-items: baseline; position: relative; }
+.odo-tape { display: inline-flex; align-items: baseline; }
+.odo .cents { color: #8b8984; }
+@media (prefers-color-scheme: dark) { .odo .cents { color: #6f6d69; } }
+.odo-slot { position: relative; display: inline-block; overflow: hidden; line-height: 1.15; vertical-align: baseline; }
+.odo-sizer { visibility: hidden; }
+.odo-face { position: absolute; inset: 0; display: grid; place-items: center; }
+/* While a digit is between faces its slot edges soften, like a drum turning behind a window. */
+.odo.is-rolling .odo-slot {
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+/* The delta chip buds out from behind the last digit, rests a neck's width beside it, and melts back. */
+.odo-delta-room { display: inline-flex; align-self: center; width: 0; transition: width var(--sp-dismiss-ms) var(--sp-dismiss); }
+.odo-delta-room.is-out { width: auto; padding-left: var(--sp-joined); }
+.odo-delta {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
+  font-size: 14px; font-weight: 600; letter-spacing: 0; color: #141414; font-variant-numeric: tabular-nums;
+  animation: odo-bud 2.2s both;
+}
+.odo-delta.is-up { --sp-tint: var(--sp-sage); }
+.odo-delta.is-down { --sp-tint: #ff3b30; }
+@keyframes odo-bud {
+  0% { translate: -60% 0; scale: 0.72; opacity: 0; }
+  20% { translate: 0 0; scale: 1; opacity: 1; }
+  75% { translate: 0 0; scale: 1; opacity: 1; }
+  100% { translate: -60% 0; scale: 0.72; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { @keyframes odo-bud { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } } }
+
+/* ---------- FloatingDock (SwiftPieces, ported) ---------- */
+/* Every item is its own 48pt glass bubble, resting apart; the selected one floods with the signal tint.
+   A drag across the dock lifts the item under the finger like a key and buds a name bubble above it. */
+.dock {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 20; pointer-events: none;
+  display: flex; justify-content: center;
+  padding: 0 24px max(12px, env(safe-area-inset-bottom));
+  transition: translate var(--sp-calm-ms) var(--sp-calm), opacity var(--sp-calm-ms) var(--sp-calm);
+}
+.dock.is-tucked { translate: 0 120px; opacity: 0; transition: translate var(--sp-dismiss-ms) var(--sp-dismiss), opacity var(--sp-dismiss-ms) var(--sp-dismiss); }
+.dock-row {
+  pointer-events: auto; position: relative; touch-action: none; user-select: none; -webkit-user-select: none;
+  display: flex; gap: clamp(10px, calc((100vw - 48px - 12px - 5 * 48px) / 4), var(--sp-apart)); padding: 6px;
+}
+.dock-item {
+  position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px;
+  color: #5c5a56;
+  transition:
+    background var(--sp-responsive-ms) var(--sp-responsive), color var(--sp-responsive-ms) var(--sp-responsive),
+    translate var(--sp-dismiss-ms) var(--sp-dismiss), scale var(--sp-dismiss-ms) var(--sp-dismiss);
+}
+@media (prefers-color-scheme: dark) { .dock-item { color: #a6a49f; } }
+.dock-item[aria-current="page"] { --sp-tint: var(--sp-signal); color: var(--sp-on-signal); }
+/* The key under a scrubbing finger rises 5pt and swells to 1.14. */
+.dock-item.is-hovered {
+  z-index: 1; translate: 0 -5px; scale: 1.14;
+  transition: translate var(--sp-responsive-ms) var(--sp-responsive), scale var(--sp-responsive-ms) var(--sp-responsive),
+    background var(--sp-responsive-ms) var(--sp-responsive), color var(--sp-responsive-ms) var(--sp-responsive);
+}
+.dock-item.is-pressed { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+/* The symbol bounces as the tint lands under it, 120ms after the selection moves. */
+.dock-item[aria-current="page"] svg { animation: dock-bounce 0.5s 0.12s both; }
+@keyframes dock-bounce { 30% { scale: 1.18 0.86; } 55% { scale: 0.94 1.08; } 80% { scale: 1.02 0.98; } }
+/* The name bubble: buds out of the item to rest a joined gap above its raised top, melts home on release. */
+.dock-name {
+  position: absolute; bottom: calc(100% - 6px + var(--sp-joined)); left: var(--x, 50%);
+  height: 30px; min-width: 30px; padding: 0 12px; border-radius: 999px;
+  display: grid; place-items: center; white-space: nowrap;
+  font-size: 13px; font-weight: 600; color: var(--sp-ink);
+  translate: -50% calc(-5px - 48px * 0.07); scale: 1; opacity: 1; pointer-events: none;
+  transition:
+    left var(--sp-responsive-ms) var(--sp-responsive),
+    translate var(--sp-split-ms) var(--sp-split), scale var(--sp-split-ms) var(--sp-split), opacity 0.2s;
+}
+.dock-name.is-home {
+  translate: -50% calc(var(--sp-joined) + 15px + 24px); scale: 0.72; opacity: 0;
+  transition:
+    translate var(--sp-home-ms) var(--sp-home), scale var(--sp-home-ms) var(--sp-home),
+    opacity var(--sp-home-ms) var(--sp-home), left 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-item.is-hovered { translate: none; scale: none; }
+  .dock-item[aria-current="page"] svg { animation: none; }
+  .dock-name.is-home { translate: -50% 0; scale: 1; }
 }
 }
 
@@ -382,8 +842,10 @@ details > summary::-webkit-details-marker { display: none; }
 @keyframes mark-in { from { opacity: 0; transform: translateY(-6px); } }
 
 /* Page content eases in, like iOS screen transitions. */
-.page-in { animation: page-in 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+/* SkeletonLoader handoff: content unblurs and rises 6pt on the reveal (calm) spring, 50ms behind the placeholder. */
+.page-in { animation: page-in var(--sp-calm-ms) var(--sp-calm) 50ms both; }
+@keyframes page-in { from { opacity: 0; filter: blur(8px); translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { @keyframes page-in { from { opacity: 0; } } }
 
 /* ---------- Page loader ---------- */
 /* Delay before showing so quick navigations don't flash. */
@@ -449,18 +911,31 @@ details > summary::-webkit-details-marker { display: none; }
 @keyframes dot { 0%, 80%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
 
 /* Skeleton blocks with a soft sweep. */
-.skel-wrap { opacity: 0.8; }
-.skel { position: relative; overflow: hidden; background: var(--surface-2); border-radius: 0.5rem; }
+/* SkeletonLoader (SwiftPieces, ported): solid bones, not glass, with one soft diagonal light sweeping every bone in
+   phase on a shared 1.6s clock (75% of it crossing on a smoothstep, then rest). */
+:root { --bone: #e6e3db; --bone-light: #f7f5f1; }
+@media (prefers-color-scheme: dark) { :root { --bone: #2f2f2f; --bone-light: #3d3d3d; } }
+.skel { position: relative; overflow: hidden; background: var(--bone); border-radius: 12px; }
 .skel::after {
-  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 6%, transparent), transparent);
-  animation: shimmer 1.5s ease-in-out infinite;
+  content: ""; position: absolute; top: -100%; bottom: -100%; left: 0; width: max(72px, 45%);
+  background: linear-gradient(90deg, transparent, var(--bone-light), transparent);
+  rotate: 18deg; translate: -150% 0;
+  animation: bone-sweep 1.6s infinite;
 }
-@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes bone-sweep {
+  0% { translate: -150% 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  75%, 100% { translate: calc(100cqw + 150%) 0; }
+}
+.skel-wrap .skel, .skel { container-type: inline-size; }
+@media (prefers-reduced-transparency: reduce) { .skel { background: #dedcd5; } .skel::after { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .skel::after { inset: 0; width: auto; rotate: none; translate: none; opacity: 0; animation: bone-breathe 3.2s ease-in-out infinite; background: var(--bone-light); }
+  @keyframes bone-breathe { 50% { opacity: 0.75; } }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 1.6s; }
-  .loader, .coin, .coin-shadow, .dots span, .skel::after, .runway-fill .day, .runway-fill .mark, .page-in { animation: none; }
+  .loader, .coin, .coin-shadow, .dots span, .runway-fill .day, .runway-fill .mark, .page-in { animation: none; }
   .coin, .coin-shadow { opacity: 1; }
-  .btn, .field, .btn-icon, .switch, .switch::after, .seg-thumb, .appbar, .appbar-title { transition: none; }
+  .appbar, .appbar-title { transition: none; }
 }

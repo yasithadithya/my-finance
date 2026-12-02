@@ -2,12 +2,13 @@
 
 import { useActionState, useState } from "react";
 import { createAccount, updateAccount } from "@/app/actions";
+import CommitButton from "@/components/CommitButton";
 import AmountInput from "@/components/AmountInput";
 import { ACCOUNT_TYPES, type Account, type AccountType } from "@/lib/types";
 
 export default function AccountForm({ initial, today }: { initial?: Account; today: string }) {
   const editing = !!initial;
-  const [state, action, pending] = useActionState(editing ? updateAccount : createAccount, undefined);
+  const [state, action] = useActionState(editing ? updateAccount : createAccount, undefined);
   const [type, setType] = useState<AccountType>(initial?.type ?? "bank");
   const isCard = type === "credit_card";
 
@@ -29,7 +30,7 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
         </div>
         <div>
           <label className="label" htmlFor="institution">Bank</label>
-          <input id="institution" name="institution" defaultValue={initial?.institution ?? ""} className="field" />
+          <input id="institution" name="institution" defaultValue={initial?.institution ?? ""} placeholder=" " className="field" />
         </div>
       </div>
 
@@ -37,7 +38,7 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
         <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="label" htmlFor="credit_limit">Limit</label>
-            <AmountInput id="credit_limit" name="credit_limit" defaultValue={initial?.credit_limit ?? ""} className="field num" />
+            <AmountInput id="credit_limit" name="credit_limit" defaultValue={initial?.credit_limit ?? ""} />
           </div>
           <div>
             <label className="label" htmlFor="billing_day">Statement day</label>
@@ -53,7 +54,7 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
       {isCard && !editing && (
         <div>
           <label className="label" htmlFor="available_credit">Available credit now (from your bank app)</label>
-          <AmountInput id="available_credit" name="available_credit" className="field num" />
+          <AmountInput id="available_credit" name="available_credit" />
           <p className="hint mt-1.5">Fill this and the app works out what you owe (limit − available). Leave the opening balance blank.</p>
         </div>
       )}
@@ -67,7 +68,7 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
             name="opening_balance"
             defaultValue={initial ? initial.opening_balance : ""}
             placeholder="0.00"
-            className="field num"
+           
           />
         </div>
         <div>
@@ -110,8 +111,7 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
         </label>
       )}
 
-      {state?.error && <p className="text-sm text-out">{state.error}</p>}
-      <button className="btn w-full" disabled={pending}>{pending ? "Saving…" : editing ? "Save account" : "Add account"}</button>
+      <CommitButton title={editing ? "Save account" : "Add account"} successTitle="Saved" error={state?.error} />
     </form>
   );
 }

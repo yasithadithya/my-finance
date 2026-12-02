@@ -10,6 +10,7 @@ import { isDebtType, RECEIVABLE_STATUS_LABEL, type Txn } from "@/lib/types";
 import { deleteReceivable } from "@/app/actions";
 import { ReceivableForm, ReceiveForm } from "@/components/Forms";
 import TxnRow from "@/components/TxnRow";
+import HoldToConfirm from "@/components/HoldToConfirm";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,7 @@ export default async function OwedItemPage({
 
       <form action={deleteReceivable}>
         <input type="hidden" name="id" value={r.id} />
-        <button className="btn btn-ghost w-full text-out">Delete</button>
+        <HoldToConfirm title="Hold to delete" committedTitle="Deleted" />
         <p className="mt-1.5 text-center text-xs text-muted">Money already received stays in your history.</p>
       </form>
     </div>

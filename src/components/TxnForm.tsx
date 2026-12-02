@@ -3,6 +3,8 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createTxn, updateTxn } from "@/app/actions";
 import AmountInput from "@/components/AmountInput";
+import GlassSegments from "@/components/GlassSegments";
+import CommitButton from "@/components/CommitButton";
 import type { Account, Txn, TxnKind } from "@/lib/types";
 
 type Kind = Exclude<TxnKind, "adjustment">;
@@ -36,7 +38,7 @@ export default function TxnForm({
   initial?: Txn;
 }) {
   const editing = !!initial;
-  const [state, action, pending] = useActionState(editing ? updateTxn : createTxn, undefined);
+  const [state, action] = useActionState(editing ? updateTxn : createTxn, undefined);
   const [kind, setKind] = useState<Kind>((initial?.kind as Kind) ?? "expense");
   const [from, setFrom] = useState(initial?.from_account_id ?? "");
   const [to, setTo] = useState(initial?.to_account_id ?? "");
@@ -67,43 +69,19 @@ export default function TxnForm({
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="kind" value={kind} />
 
-      <div className="seg grid-cols-3" role="radiogroup" aria-label="Type">
-        <span
-          aria-hidden
-          className="seg-thumb w-[calc((100%-0.375rem)/3)]"
-          style={{ transform: `translateX(${KINDS.findIndex((k) => k.value === kind) * 100}%)` }}
-        />
-        {KINDS.map((k) => (
-          <button
-            key={k.value}
-            type="button"
-            role="radio"
-            aria-checked={kind === k.value}
-            onClick={() => setKind(k.value)}
-            className={`relative rounded-full py-2 text-[0.9375rem] ${kind === k.value ? "font-semibold" : "font-medium"}`}
-          >
-            {k.label}
-          </button>
-        ))}
-      </div>
+      <GlassSegments label="Type" options={KINDS} value={kind} onChange={setKind} />
 
-      <div className="card px-4 pt-5 pb-6 text-center">
-        <label className="text-[0.8125rem] uppercase text-muted" htmlFor="amount">Amount</label>
-        <div className="mt-2 flex items-baseline justify-center gap-2">
-          <span className="text-xl font-semibold text-muted">Rs</span>
-          <AmountInput
-            ref={amountRef}
-            id="amount"
-            name="amount"
-            placeholder="0.00"
-            defaultValue={initial ? Number(initial.amount).toFixed(2) : ""}
-            className={`money [field-sizing:content] min-w-[4ch] max-w-full bg-transparent text-center text-[2.75rem] outline-none placeholder:text-muted/35 ${
-              kind === "income" ? "text-in" : ""
-            }`}
-            required
-          />
-        </div>
-      </div>
+      <AmountInput
+        ref={amountRef}
+        size="hero"
+        label="Amount"
+        id="amount"
+        name="amount"
+        defaultValue={initial ? Number(initial.amount).toFixed(2) : ""}
+        tone={kind === "income" ? "in" : undefined}
+        className="py-4"
+        required
+      />
 
       {kind !== "income" && (
         <div>
@@ -136,15 +114,9 @@ export default function TxnForm({
         <input id="date" name="date" type="date" defaultValue={initial?.date ?? today} className="field" required />
       </div>
 
-      {state?.error && <p className="text-sm text-out">{state.error}</p>}
-
       <div className={editing ? "pt-2" : "grid grid-cols-2 gap-2 pt-2"}>
-        <button className="btn w-full" disabled={pending}>{pending ? "Saving…" : editing ? "Save changes" : "Save"}</button>
-        {!editing && (
-          <button className="btn btn-ghost w-full" name="again" value="1" disabled={pending}>
-            Save &amp; next
-          </button>
-        )}
+        <CommitButton title={editing ? "Save changes" : "Save"} successTitle="Saved" error={state?.error} name="again" value="0" />
+        {!editing && <CommitButton title="Save & next" successTitle="Saved" variant="plain" name="again" value="1" />}
       </div>
     </form>
   );

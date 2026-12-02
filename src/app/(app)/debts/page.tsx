@@ -2,6 +2,8 @@ import Amount from "@/components/Amount";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import AmountInput from "@/components/AmountInput";
+import GlassSegments from "@/components/GlassSegments";
+import CommitButton from "@/components/CommitButton";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccounts, toPlan } from "@/lib/data";
 import { unbilled, billedCount, leftToPay } from "@/lib/statements";
@@ -34,7 +36,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="page-in space-y-6">
       <PageHeader title="Debts" back={{ href: "/", label: "Home" }}>
-        <p className="mt-2 text-[2.5rem] text-out"><Amount value={-totalOwed} /></p>
+        <p className="mt-2 text-[2.5rem] text-out"><Amount value={-totalOwed} track="debt-total" /></p>
         {totalHeld > 0 && <p className="num mt-1 text-[0.8125rem] text-muted">{lkr(totalHeld)} of it is instalments, billed month by month</p>}
       </PageHeader>
 
@@ -82,17 +84,18 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           <form className="space-y-3">
             <div>
               <label className="label" htmlFor="budget">I can put this toward debt each month</label>
-              <AmountInput id="budget" name="budget" defaultValue={sp.budget ?? ""} placeholder="e.g. 25000" className="field num" required />
+              <AmountInput id="budget" name="budget" defaultValue={sp.budget ?? ""} placeholder="e.g. 25000" required />
             </div>
-            <div className="seg grid-cols-2 gap-1 text-[0.875rem]">
-              {(["avalanche", "snowball"] as const).map((m) => (
-                <label key={m} className="seg-opt py-2 font-medium">
-                  <input type="radio" name="method" value={m} defaultChecked={method === m} className="sr-only" />
-                  {m === "avalanche" ? "Highest interest first" : "Smallest first"}
-                </label>
-              ))}
-            </div>
-            <button className="btn w-full">Plan it</button>
+            <GlassSegments
+              label="Payoff order"
+              name="method"
+              defaultValue={method}
+              options={[
+                { value: "avalanche", label: "Highest interest" },
+                { value: "snowball", label: "Smallest first" },
+              ]}
+            />
+            <CommitButton title="Plan it" />
           </form>
 
           {plan && (

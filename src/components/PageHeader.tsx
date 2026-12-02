@@ -36,7 +36,7 @@ export default function PageHeader({
     <header>
       <div className={`appbar ${stuck ? "is-stuck" : ""}`}>
         {back ? (
-          <Link href={back.href} className="btn-icon" aria-label={`Back to ${back.label}`}>
+          <Link href={back.href} className="btn-icon sp-glass sp-press" aria-label={`Back to ${back.label}`}>
             <Icon d={ICONS.back} size={20} strokeWidth={2.4} />
           </Link>
         ) : (
@@ -56,7 +56,7 @@ export default function PageHeader({
 /** Round glass "+" button for the navigation bar. */
 export function AddAction({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} className="btn-icon" aria-label={label} title={label}>
+    <Link href={href} className="btn-icon sp-glass sp-press" aria-label={label} title={label}>
       <Icon d={ICONS.plus} size={22} strokeWidth={2.3} />
     </Link>
   );

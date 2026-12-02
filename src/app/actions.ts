@@ -82,7 +82,7 @@ export async function createTxn(_: FormState, fd: FormData): Promise<FormState> 
   const { error } = await supabase.from("transactions").insert(parsed.row);
   if (error) return { error: error.message };
   revalidateAll();
-  redirect(fd.get("again") ? "/add?saved=1" : "/");
+  redirect(fd.get("again") === "1" ? "/add?saved=1" : "/");
 }
 
 export async function updateTxn(_: FormState, fd: FormData): Promise<FormState> {

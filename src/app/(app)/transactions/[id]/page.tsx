@@ -9,6 +9,7 @@ import TxnForm from "@/components/TxnForm";
 import PageHeader from "@/components/PageHeader";
 import { PlanForm } from "@/components/Forms";
 import type { Txn } from "@/lib/types";
+import HoldToConfirm from "@/components/HoldToConfirm";
 
 export const dynamic = "force-dynamic";
 
@@ -94,7 +95,7 @@ export default async function EditTxnPage({
         <form action={deleteTxn}>
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="month" value={t.date.slice(0, 7)} />
-          <button className="btn btn-ghost w-full text-out">{plan ? "Delete transaction and its plan" : "Delete transaction"}</button>
+          <HoldToConfirm title={plan ? "Hold to delete with its plan" : "Hold to delete"} committedTitle="Deleted" />
         </form>
       )}
     </div>

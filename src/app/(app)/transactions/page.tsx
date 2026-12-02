@@ -7,6 +7,7 @@ import TxnRow from "@/components/TxnRow";
 import ExportLink from "@/components/ExportLink";
 import MonthNav from "@/components/MonthNav";
 import PageHeader from "@/components/PageHeader";
+import FilterRail from "@/components/FilterRail";
 
 /** "Today", "Yesterday" or the weekday name ("Monday"). */
 function weekday(date: string) {
@@ -54,14 +55,14 @@ export default async function TransactionsPage({
         <MonthNav label={monthLabel(ym)} prev={link(shiftMonth(ym, -1))} next={link(shiftMonth(ym, 1))} />
       </PageHeader>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        <Link href={link(ym, "")} className="pill" aria-current={!account ? "true" : undefined}>All</Link>
-        {accounts.filter((a) => !a.archived).map((a) => (
-          <Link key={a.id} href={link(ym, a.id)} className="pill" aria-current={account === a.id ? "true" : undefined}>
-            {a.name}
-          </Link>
-        ))}
-      </div>
+      <FilterRail
+        label="Filter by account"
+        selected={account || "all"}
+        options={[
+          { key: "all", label: "All", href: link(ym, "") },
+          ...accounts.filter((a) => !a.archived).map((a) => ({ key: a.id, label: a.name, href: link(ym, a.id) })),
+        ]}
+      />
 
       {txns.length === 0 ? (
         <p className="card p-5 text-[0.9375rem] text-muted">
