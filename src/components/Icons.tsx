@@ -5,7 +5,7 @@ export const ICONS = {
   history: "M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 8v4l3 2",
   wallet: "M19 8V6.5A1.5 1.5 0 0 0 17.5 5h-12A1.5 1.5 0 0 0 4 6.5v11A1.5 1.5 0 0 0 5.5 19h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18.5 8H4M16 13.5h.01",
   plus: "M12 5v14M5 12h14",
-  back: "M19 12H5M11 6l-6 6 6 6",
+  back: "m15 5-7 7 7 7",
   chevron: "m9 6 6 6-6 6",
   chevronDown: "m6 9 6 6 6-6",
   check: "m5 12.5 4.5 4.5L19 7.5",
@@ -45,7 +45,7 @@ export function Icon({ d, size = 20, strokeWidth = 2, className }: { d: string; 
   );
 }
 
-/** Small grey chevron at the end of a tappable row. */
+/** Small tertiary-grey chevron at the end of a tappable row (like a NavigationLink). */
 export function RowChevron() {
-  return <Icon d={ICONS.chevron} size={18} className="shrink-0 text-muted/70" />;
+  return <Icon d={ICONS.chevron} size={15} strokeWidth={2.6} className="shrink-0 text-[var(--chevron)]" />;
 }

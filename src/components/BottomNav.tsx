@@ -10,7 +10,7 @@ const items = [
   { href: "/accounts", label: "Accounts", icon: ICONS.wallet },
 ];
 
-/** One UI style floating tab bar, with the add button as its own round button. */
+/** iOS 26 floating Liquid Glass tab bar, with "add" as its own round tinted-glass button. */
 export default function BottomNav() {
   const path = usePathname();
   const addActive = path.startsWith("/add");
@@ -20,7 +20,7 @@ export default function BottomNav() {
       style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
     >
       <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-2.5 px-4">
-        <ul className="navbar grid flex-1 grid-cols-4 rounded-full p-1.5">
+        <ul className="navbar grid flex-1 grid-cols-4 rounded-full p-1">
           {items.map((it) => {
             const active = it.href === "/" ? path === "/" : path.startsWith(it.href);
             return (
@@ -28,11 +28,11 @@ export default function BottomNav() {
                 <Link
                   href={it.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] transition-colors ${
-                    active ? "bg-accent/14 font-semibold text-accent" : "font-medium text-muted active:bg-surface-3"
+                  className={`flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] font-medium transition-colors duration-300 ${
+                    active ? "tab-lens text-accent" : "text-text active:opacity-60"
                   }`}
                 >
-                  <Icon d={it.icon} size={22} strokeWidth={active ? 2.2 : 1.9} />
+                  <Icon d={it.icon} size={24} strokeWidth={active ? 2.1 : 1.8} />
                   {it.label}
                 </Link>
               </li>
@@ -43,9 +43,9 @@ export default function BottomNav() {
           href="/add"
           aria-label="Add transaction"
           aria-current={addActive ? "page" : undefined}
-          className="grid h-[3.75rem] w-[3.75rem] shrink-0 place-items-center rounded-full bg-accent text-on-accent shadow-[0_8px_24px_-8px_rgb(3_129_254/0.7)] transition-transform active:scale-92"
+          className="glass-tint grid h-[3.875rem] w-[3.875rem] shrink-0 place-items-center rounded-full transition-transform duration-200 active:scale-90"
         >
-          <Icon d={ICONS.plus} size={26} strokeWidth={2.4} />
+          <Icon d={ICONS.plus} size={26} strokeWidth={2.2} />
         </Link>
       </div>
     </nav>

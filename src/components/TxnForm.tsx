@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createTxn, updateTxn } from "@/app/actions";
+import AmountInput from "@/components/AmountInput";
 import type { Account, Txn, TxnKind } from "@/lib/types";
 
 type Kind = Exclude<TxnKind, "adjustment">;
@@ -66,10 +67,10 @@ export default function TxnForm({
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="kind" value={kind} />
 
-      <div className="seg grid-cols-3 bg-surface" role="radiogroup" aria-label="Type">
+      <div className="seg grid-cols-3" role="radiogroup" aria-label="Type">
         <span
           aria-hidden
-          className="seg-thumb w-[calc((100%-0.5rem)/3)] bg-accent shadow-none"
+          className="seg-thumb w-[calc((100%-0.375rem)/3)]"
           style={{ transform: `translateX(${KINDS.findIndex((k) => k.value === kind) * 100}%)` }}
         />
         {KINDS.map((k) => (
@@ -79,7 +80,7 @@ export default function TxnForm({
             role="radio"
             aria-checked={kind === k.value}
             onClick={() => setKind(k.value)}
-            className={`relative rounded-full py-2.5 text-[0.9375rem] font-semibold transition-colors ${kind === k.value ? "text-on-accent" : "text-muted"}`}
+            className={`relative rounded-full py-2 text-[0.9375rem] ${kind === k.value ? "font-semibold" : "font-medium"}`}
           >
             {k.label}
           </button>
@@ -87,15 +88,13 @@ export default function TxnForm({
       </div>
 
       <div className="card px-4 pt-5 pb-6 text-center">
-        <label className="text-[0.8125rem] font-semibold text-muted" htmlFor="amount">Amount</label>
+        <label className="text-[0.8125rem] uppercase text-muted" htmlFor="amount">Amount</label>
         <div className="mt-2 flex items-baseline justify-center gap-2">
           <span className="text-xl font-semibold text-muted">Rs</span>
-          <input
+          <AmountInput
             ref={amountRef}
             id="amount"
             name="amount"
-            inputMode="decimal"
-            autoComplete="off"
             placeholder="0.00"
             defaultValue={initial ? Number(initial.amount).toFixed(2) : ""}
             className={`money [field-sizing:content] min-w-[4ch] max-w-full bg-transparent text-center text-[2.75rem] outline-none placeholder:text-muted/35 ${

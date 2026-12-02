@@ -3,9 +3,9 @@ import type { Reminder } from "@/lib/reminders";
 import { Icon, ICONS, RowChevron } from "@/components/Icons";
 
 const TONE = {
-  out: { cls: "bg-out/14 text-out", icon: ICONS.alert },
-  warn: { cls: "bg-warn/16 text-warn", icon: ICONS.bell },
-  info: { cls: "bg-accent/14 text-accent", icon: ICONS.bell },
+  out: { cls: "bg-out text-white", icon: ICONS.alert },
+  warn: { cls: "bg-orange text-white", icon: ICONS.bell },
+  info: { cls: "bg-accent text-white", icon: ICONS.bell },
 };
 
 export default function Reminders({ items }: { items: Reminder[] }) {
@@ -41,7 +41,7 @@ export function StatusChip({ status, days }: { status: "paid" | "due" | "overdue
         ? "bg-out/14 text-out"
         : days <= 7
           ? "bg-warn/16 text-warn"
-          : "bg-surface-2 text-muted";
+          : "bg-fill text-muted";
   const text = status === "paid" ? "Paid" : status === "overdue" ? "Overdue" : days === 0 ? "Due today" : `${days}d left`;
   return <span className={`chip ${cls}`}>{text}</span>;
 }

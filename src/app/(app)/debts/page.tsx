@@ -1,6 +1,7 @@
 import Amount from "@/components/Amount";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import AmountInput from "@/components/AmountInput";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccounts, toPlan } from "@/lib/data";
 import { unbilled, billedCount, leftToPay } from "@/lib/statements";
@@ -26,7 +27,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   const totalOwed = debtAccounts.reduce((s, a) => s - a.balance!, 0);
   const totalHeld = plans.reduce((s, p) => s + unbilled(p, ym), 0);
 
-  const budget = Number((sp.budget ?? "").replace(/,/g, ""));
+  const budget = Number((sp.budget ?? "").replace(/[,\s]/g, ""));
   const method = sp.method === "snowball" ? "snowball" : "avalanche";
   const plan = budget > 0 ? planPayoff(debts, plans, budget, method, ym) : null;
 
@@ -81,11 +82,11 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           <form className="space-y-3">
             <div>
               <label className="label" htmlFor="budget">I can put this toward debt each month</label>
-              <input id="budget" name="budget" inputMode="decimal" defaultValue={sp.budget ?? ""} placeholder="e.g. 25000" className="field num" required />
+              <AmountInput id="budget" name="budget" defaultValue={sp.budget ?? ""} placeholder="e.g. 25000" className="field num" required />
             </div>
-            <div className="seg grid-cols-2 gap-1 text-sm">
+            <div className="seg grid-cols-2 gap-1 text-[0.875rem]">
               {(["avalanche", "snowball"] as const).map((m) => (
-                <label key={m} className="cursor-pointer rounded-full py-2.5 text-center font-semibold text-muted transition-colors has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-accent">
+                <label key={m} className="seg-opt py-2 font-medium">
                   <input type="radio" name="method" value={m} defaultChecked={method === m} className="sr-only" />
                   {m === "avalanche" ? "Highest interest first" : "Smallest first"}
                 </label>

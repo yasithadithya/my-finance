@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, ICONS } from "@/components/Icons";
 
 /**
- * One UI header: a big title with breathing room above it, and a compact bar
- * that picks up the title once the big one scrolls away.
+ * iOS navigation bar: a large title under the bar, which collapses into a
+ * centred inline title once it scrolls away. Bar buttons are round glass.
  */
 export default function PageHeader({
   title,
@@ -37,10 +37,10 @@ export default function PageHeader({
       <div className={`appbar ${stuck ? "is-stuck" : ""}`}>
         {back ? (
           <Link href={back.href} className="btn-icon" aria-label={`Back to ${back.label}`}>
-            <Icon d={ICONS.back} size={22} />
+            <Icon d={ICONS.back} size={20} strokeWidth={2.4} />
           </Link>
         ) : (
-          <span className="w-2" />
+          <span className="w-1" />
         )}
         <span className="appbar-title" aria-hidden>{title}</span>
         <div className="ml-auto flex shrink-0 items-center gap-1">{action}</div>
@@ -53,11 +53,11 @@ export default function PageHeader({
   );
 }
 
-/** Round "+" button for the top bar. */
+/** Round glass "+" button for the navigation bar. */
 export function AddAction({ href, label }: { href: string; label: string }) {
   return (
     <Link href={href} className="btn-icon" aria-label={label} title={label}>
-      <Icon d={ICONS.plus} size={24} />
+      <Icon d={ICONS.plus} size={22} strokeWidth={2.3} />
     </Link>
   );
 }

@@ -13,18 +13,18 @@ const ORDER: AccountType[] = ["bank", "cash", "savings", "fd", "credit_card", "l
 
 /** Icon and tint for each kind of account. */
 const TYPE_LOOK: Record<AccountType, { icon: string; cls: string }> = {
-  bank: { icon: ICONS.bank, cls: "bg-accent/14 text-accent" },
-  cash: { icon: ICONS.cash, cls: "bg-in/14 text-in" },
-  savings: { icon: ICONS.piggy, cls: "bg-[#9b6bff]/16 text-[#9b6bff]" },
-  fd: { icon: ICONS.lock, cls: "bg-warn/16 text-warn" },
-  credit_card: { icon: ICONS.card, cls: "bg-[#ff7a45]/16 text-[#ff7a45]" },
-  loan: { icon: ICONS.loan, cls: "bg-out/14 text-out" },
+  bank: { icon: ICONS.bank, cls: "bg-accent text-white" },
+  cash: { icon: ICONS.cash, cls: "bg-green text-white" },
+  savings: { icon: ICONS.piggy, cls: "bg-purple text-white" },
+  fd: { icon: ICONS.lock, cls: "bg-teal text-white" },
+  credit_card: { icon: ICONS.card, cls: "bg-orange text-white" },
+  loan: { icon: ICONS.loan, cls: "bg-out text-white" },
 };
 
 const MORE = [
-  { href: "/debts", label: "Debts and payoff plan", icon: ICONS.trend, cls: "bg-out/14 text-out" },
-  { href: "/owed", label: "Money owed to me", icon: ICONS.people, cls: "bg-in/14 text-in" },
-  { href: "/pay/items", label: "Fixed payments", icon: ICONS.repeat, cls: "bg-accent/14 text-accent" },
+  { href: "/debts", label: "Debts and payoff plan", icon: ICONS.trend, cls: "bg-out text-white" },
+  { href: "/owed", label: "Money owed to me", icon: ICONS.people, cls: "bg-green text-white" },
+  { href: "/pay/items", label: "Fixed payments", icon: ICONS.repeat, cls: "bg-indigo text-white" },
 ];
 
 export default async function AccountsPage() {
@@ -107,7 +107,7 @@ export default async function AccountsPage() {
 
       <form action={signOut} className="ledger">
         <button className="flex w-full items-center gap-3.5 px-4 py-3 text-left text-out active:bg-surface-2">
-          <span className="avatar bg-out/14" aria-hidden>
+          <span className="avatar bg-out text-white" aria-hidden>
             <Icon d={ICONS.logout} size={19} />
           </span>
           <span className="text-[0.9375rem] font-medium">Sign out</span>

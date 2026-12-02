@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { createAccount, updateAccount } from "@/app/actions";
+import AmountInput from "@/components/AmountInput";
 import { ACCOUNT_TYPES, type Account, type AccountType } from "@/lib/types";
 
 export default function AccountForm({ initial, today }: { initial?: Account; today: string }) {
@@ -36,7 +37,7 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
         <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="label" htmlFor="credit_limit">Limit</label>
-            <input id="credit_limit" name="credit_limit" inputMode="decimal" defaultValue={initial?.credit_limit ?? ""} className="field num" />
+            <AmountInput id="credit_limit" name="credit_limit" defaultValue={initial?.credit_limit ?? ""} className="field num" />
           </div>
           <div>
             <label className="label" htmlFor="billing_day">Statement day</label>
@@ -52,7 +53,7 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
       {isCard && !editing && (
         <div>
           <label className="label" htmlFor="available_credit">Available credit now (from your bank app)</label>
-          <input id="available_credit" name="available_credit" inputMode="decimal" className="field num" />
+          <AmountInput id="available_credit" name="available_credit" className="field num" />
           <p className="hint mt-1.5">Fill this and the app works out what you owe (limit − available). Leave the opening balance blank.</p>
         </div>
       )}
@@ -60,10 +61,10 @@ export default function AccountForm({ initial, today }: { initial?: Account; tod
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="opening_balance">Opening balance</label>
-          <input
+          <AmountInput
+            allowNegative
             id="opening_balance"
             name="opening_balance"
-            inputMode="decimal"
             defaultValue={initial ? initial.opening_balance : ""}
             placeholder="0.00"
             className="field num"

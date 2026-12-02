@@ -1,44 +1,64 @@
 @import "tailwindcss";
 
-/* One UI look: soft grey (light) or true black (dark) backgrounds, rounded
-   26px cards with no borders, Samsung blue accent, pill controls.
-   Follows the phone's light/dark setting. */
+/* iOS look (SwiftUI / iOS 26): grouped backgrounds, inset-grouped lists with
+   hairline separators, large-title navigation, Liquid Glass bars and buttons,
+   system colours and SF Pro. Follows the phone's light/dark setting. */
 :root {
-  --bg: #f2f2f2;
-  --surface: #ffffff;
-  --surface-2: #ededed;
-  --surface-3: #e2e2e2;
-  --line: #e7e7e7;
-  --text: #111111;
-  --muted: #737373;
-  --accent: #0381fe;
+  --bg: #f2f2f7;               /* systemGroupedBackground */
+  --surface: #ffffff;          /* secondarySystemGroupedBackground */
+  --surface-2: #f2f2f7;        /* tertiarySystemGroupedBackground */
+  --surface-3: #e5e5ea;        /* systemGray5 */
+  --fill: rgb(120 120 128 / 0.12);   /* tertiarySystemFill */
+  --fill-2: rgb(120 120 128 / 0.2);  /* secondarySystemFill */
+  --line: rgb(60 60 67 / 0.22);      /* separator */
+  --text: #000000;
+  --muted: #8a8a8e;            /* secondaryLabel, opaque */
+  --chevron: #c4c4c7;          /* tertiaryLabel, for row chevrons */
+  --accent: #007aff;           /* systemBlue */
   --on-accent: #ffffff;
-  --in: #1d9a50;
-  --out: #e5352b;
-  --warn: #d27600;
-  --nav: rgb(255 255 255 / 0.86);
-  --nav-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.04);
-  --switch-off: #c9c9c9;
+  --in: #248a3d;               /* systemGreen (accessible) */
+  --out: #ff3b30;              /* systemRed */
+  --warn: #c75c00;             /* systemOrange (accessible) */
+  --green: #34c759;
+  --orange: #ff9500;
+  --purple: #af52de;
+  --indigo: #5856d6;
+  --teal: #30b0c7;
+  --gray: #8e8e93;
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.9), inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
+  --glass-shadow: 0 8px 28px -10px rgb(0 0 0 / 0.22);
+  --switch-off: rgb(120 120 128 / 0.16);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #000000;
-    --surface: #171717;
-    --surface-2: #262626;
-    --surface-3: #323232;
-    --line: #2a2a2a;
-    --text: #f7f7f7;
-    --muted: #9a9a9a;
-    --accent: #3e91ff;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --surface-3: #3a3a3c;
+    --fill: rgb(118 118 128 / 0.24);
+    --fill-2: rgb(118 118 128 / 0.32);
+    --line: rgb(84 84 88 / 0.6);
+    --text: #ffffff;
+    --muted: #98989f;
+    --chevron: #5a5a5e;
+    --accent: #0a84ff;
     --on-accent: #ffffff;
-    --in: #4cd27a;
-    --out: #ff5d55;
-    --warn: #ffb44a;
-    --nav: rgb(38 38 38 / 0.82);
-    --nav-shadow: 0 6px 24px -6px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.05);
-    --switch-off: #4a4a4a;
+    --in: #30d158;
+    --out: #ff453a;
+    --warn: #ff9f0a;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --purple: #bf5af2;
+    --indigo: #5e5ce6;
+    --teal: #40c8e0;
+    --gray: #8e8e93;
+    --glass: rgb(44 44 46 / 0.6);
+    --glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.18), inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+    --glass-shadow: 0 8px 28px -8px rgb(0 0 0 / 0.7);
+    --switch-off: rgb(120 120 128 / 0.32);
     color-scheme: dark;
   }
 }
@@ -48,6 +68,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-fill: var(--fill);
   --color-line: var(--line);
   --color-text: var(--text);
   --color-muted: var(--muted);
@@ -56,17 +77,24 @@
   --color-in: var(--in);
   --color-out: var(--out);
   --color-warn: var(--warn);
-  --font-sans: "SamsungOne", "Samsung Sans", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-green: var(--green);
+  --color-orange: var(--orange);
+  --color-purple: var(--purple);
+  --color-indigo: var(--indigo);
+  --color-teal: var(--teal);
+  --color-gray: var(--gray);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-sans);
-  --font-mono: var(--font-sans);
+  --font-mono: ui-monospace, "SF Mono", var(--font-sans);
 }
 
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-size: 1.0625rem; /* 17pt body */
+  letter-spacing: -0.01em;
   -webkit-tap-highlight-color: transparent;
-  font-feature-settings: "cv11", "ss01";
 }
 .num { font-variant-numeric: tabular-nums; }
 ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -75,11 +103,12 @@ body {
 }
 
 @layer components {
-/* Big money. The "Rs" is small and raised, the cents smaller. */
+/* Big money (SF Rounded where available). The "Rs" is small and raised, the cents smaller. */
 .money {
-  font-weight: 650;
+  font-family: ui-rounded, "SF Pro Rounded", var(--font-sans);
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   line-height: 1.05;
 }
 .money .rs {
@@ -92,172 +121,244 @@ body {
 }
 .money .cents { font-size: 0.55em; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
 
-/* ---------- Header: compact app bar + large title (One UI "viewing area") ---------- */
+/* ---------- Liquid Glass ---------- */
+/* Translucent, blurred surface with a bright rim. Opaque when the user asks for less transparency. */
+.glass {
+  background: var(--glass);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+}
+/* Tinted glass, like .glassProminent. */
+.glass-tint {
+  background: color-mix(in srgb, var(--accent) 88%, transparent);
+  color: var(--on-accent);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.45), inset 0 0 0 0.5px rgb(255 255 255 / 0.15),
+    0 8px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* ---------- Navigation bar: large title that collapses into a centred inline title ---------- */
 .appbar {
   position: sticky; top: 0; z-index: 15;
-  display: flex; align-items: center; gap: 0.25rem;
-  height: 3.5rem; margin-inline: -1rem; padding-inline: 0.5rem 0.75rem;
-  transition: background-color 0.2s, box-shadow 0.2s;
+  display: flex; align-items: center; gap: 0.5rem;
+  height: 3.25rem; margin-inline: -1rem; padding-inline: 0.75rem;
 }
-.appbar.is-stuck {
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+/* iOS 26 scroll-edge effect: a soft blurred fade rather than a hard bar. */
+.appbar::before {
+  content: ""; position: absolute; inset: 0 0 -1.25rem; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--bg) 35%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(#000 55%, transparent); -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  opacity: 0; transition: opacity 0.2s;
 }
+.appbar.is-stuck::before { opacity: 1; }
 .appbar-title {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em;
-  opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s;
+  position: absolute; left: 50%; translate: -50% 0; max-width: calc(100% - 8rem);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em;
+  opacity: 0; transform: translateY(4px); transition: opacity 0.2s, transform 0.2s;
 }
 .appbar.is-stuck .appbar-title { opacity: 1; transform: none; }
-.title-area { padding: clamp(1rem, 7vh, 4rem) 0.25rem 0.5rem; }
-.large-title { font-size: 2.125rem; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
+.title-area { padding: 0.25rem 0.25rem 0.5rem; }
+.large-title { font-size: 2.125rem; line-height: 1.2; font-weight: 700; letter-spacing: 0.01em; }
 
 /* ---------- Inputs ---------- */
 .field {
   width: 100%;
   background: var(--surface);
   border: 0;
-  border-radius: 1rem;
-  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  min-height: 2.75rem;
   color: var(--text);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   box-shadow: inset 0 0 0 1.5px transparent;
   transition: box-shadow 0.15s, background-color 0.15s;
 }
-.card .field, .panel .field, .ledger .field { background: var(--surface-2); }
-.field::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.card .field, .panel .field, .ledger .field { background: var(--fill); }
+.field::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
 .field:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .field[readonly] { color: var(--muted); }
+/* Pop-up button: up/down chevrons like a SwiftUI Picker in menu style. */
 select.field {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 1rem center;
+  background-position: right 0.9rem center;
   padding-right: 2.5rem;
 }
-.label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--muted); margin-bottom: 0.4rem; padding-inline: 0.25rem; }
-.hint { font-size: 0.75rem; color: var(--muted); padding-inline: 0.25rem; line-height: 1.45; }
+/* Form section header (footnote, uppercase) and footer. */
+.label {
+  display: block; font-size: 0.8125rem; font-weight: 400; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.01em;
+  margin-bottom: 0.4rem; padding-inline: 1rem;
+}
+.hint { font-size: 0.8125rem; color: var(--muted); padding-inline: 1rem; line-height: 1.4; }
 
-/* One UI switch. Works on a plain checkbox, so forms still post "on". */
+/* iOS toggle. Works on a plain checkbox, so forms still post "on". The knob stretches while pressed. */
 .switch {
   appearance: none; -webkit-appearance: none; flex-shrink: 0; cursor: pointer;
-  position: relative; width: 2.875rem; height: 1.625rem; border-radius: 999px;
-  background: var(--switch-off); transition: background-color 0.2s;
+  position: relative; width: 3.1875rem; height: 1.9375rem; border-radius: 999px;
+  background: var(--switch-off); transition: background-color 0.25s;
 }
 .switch::after {
-  content: ""; position: absolute; top: 0.1875rem; left: 0.1875rem;
-  width: 1.25rem; height: 1.25rem; border-radius: 999px; background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+  content: ""; position: absolute; top: 0.125rem; left: 0.125rem;
+  width: 1.6875rem; height: 1.6875rem; border-radius: 999px; background: #fff;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16), 0 3px 1px rgb(0 0 0 / 0.1);
+  transition: transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.2s;
 }
-.switch:checked { background: var(--accent); }
+.switch:active::after { width: 2.125rem; }
+.switch:checked { background: var(--green); }
 .switch:checked::after { transform: translateX(1.25rem); }
+.switch:checked:active::after { transform: translateX(0.8125rem); }
 .switch:disabled { opacity: 0.4; cursor: default; }
-/* A list row holding a label on the left and a switch on the right. */
+/* A list row holding a label on the left and a toggle on the right. */
 .switch-row {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  background: var(--surface); border-radius: 1.25rem; padding: 0.875rem 1rem; cursor: pointer;
+  background: var(--surface); border-radius: 1.25rem; padding: 0.6875rem 1rem; min-height: 2.75rem; cursor: pointer;
 }
-.card .switch-row { background: var(--surface-2); }
+.card .switch-row { background: var(--fill); }
 
 /* ---------- Buttons ---------- */
+/* .btn = borderedProminent capsule; .btn-ghost = bordered (grey fill, tinted label). */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-  min-height: 3rem; border-radius: 999px; padding: 0.75rem 1.25rem;
-  font-size: 1rem; font-weight: 650;
+  min-height: 3.125rem; border-radius: 999px; padding: 0.75rem 1.25rem;
+  font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em;
   background: var(--accent); color: var(--on-accent);
-  transition: transform 0.12s, filter 0.15s, background-color 0.15s;
+  transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.15s, background-color 0.15s;
 }
-.btn:active { transform: scale(0.97); filter: brightness(0.92); }
-.btn:disabled { opacity: 0.5; }
-.btn-sm { min-height: 2.25rem; padding: 0.45rem 1rem; font-size: 0.875rem; }
-.btn-ghost { background: var(--surface); color: var(--text); }
-.card .btn-ghost, .panel .btn-ghost { background: var(--surface-2); }
-.btn-tonal { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.btn:active { transform: scale(0.97); opacity: 0.75; }
+.btn:disabled { opacity: 0.4; }
+.btn-sm { min-height: 2.25rem; padding: 0.4rem 0.95rem; font-size: 0.9375rem; }
+.btn-ghost { background: var(--fill); color: var(--accent); }
+.btn-tonal { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
 .btn-icon {
   display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; flex-shrink: 0;
-  color: var(--text); transition: background-color 0.15s;
+  color: var(--text);
+  transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.15s;
 }
-.btn-icon:active { background: var(--surface-3); }
-.link { color: var(--accent); font-weight: 600; }
+.btn-icon:active { transform: scale(0.9); opacity: 0.7; }
+/* In the navigation bar, icon buttons are round glass (iOS 26). */
+.appbar .btn-icon {
+  background: var(--glass); box-shadow: var(--glass-edge), 0 4px 16px -8px rgb(0 0 0 / 0.25);
+  backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+}
+.link { color: var(--accent); font-weight: 400; }
+.link:active { opacity: 0.5; }
 
 /* ---------- Surfaces ---------- */
-.panel { position: relative; border-radius: 1.625rem; padding: 1.25rem; background: var(--surface); }
-.card { background: var(--surface); border-radius: 1.625rem; }
-.ledger { background: var(--surface); border-radius: 1.625rem; overflow: hidden; }
+.panel { position: relative; border-radius: 1.25rem; padding: 1rem; background: var(--surface); }
+.card { background: var(--surface); border-radius: 1.25rem; }
+/* Inset-grouped list. */
+.ledger { background: var(--surface); border-radius: 1.25rem; overflow: hidden; }
 .ledger > * { position: relative; }
-/* Inset dividers, like One UI grouped lists. */
+/* Hairline separators that start where the text starts, like UITableView. */
 .ledger > * + *::before {
-  content: ""; position: absolute; top: 0; left: 1.125rem; right: 1.125rem; height: 1px; background: var(--line);
+  content: ""; position: absolute; top: 0; left: 1rem; right: 0; height: 0.5px; background: var(--line);
 }
-.ledger > li > a, .ledger summary { transition: background-color 0.15s; }
-.ledger > li > a:active, .ledger summary:active { background: var(--surface-2); }
-.ledger > li > a { min-height: 3.75rem; }
+.ledger:has(.avatar) > * + *::before { left: calc(1rem + 2.25rem + 0.875rem); }
+.ledger > li > a, .ledger summary { transition: background-color 0.25s; }
+.ledger > li > a:active, .ledger summary:active, .ledger > form > button:active { background: var(--surface-3); transition: none; }
+.ledger > li > a { min-height: 2.75rem; }
 
+/* Section header: footnote, uppercase, just above its group. */
 .section-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  margin-bottom: 0.5rem; padding-inline: 1.125rem;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+  margin-bottom: 0.4rem; padding-inline: 1rem;
 }
-.section-head h2 { font-size: 0.875rem; font-weight: 650; color: var(--muted); }
-.section-head a, .section-head .aside { font-size: 0.875rem; font-weight: 600; color: var(--accent); }
-.section-head .aside.quiet { color: var(--muted); font-weight: 500; }
+.section-head h2 { font-size: 0.8125rem; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: 0.01em; }
+.section-head a, .section-head .aside { font-size: 0.9375rem; font-weight: 400; color: var(--accent); }
+.section-head .aside.quiet { color: var(--muted); font-size: 0.8125rem; }
 
-/* Round icon in front of list rows. */
+/* Rounded-square icon tile in front of list rows, like Settings. Add .round for a circle. */
 .avatar {
   display: grid; place-items: center; flex-shrink: 0;
-  width: 2.5rem; height: 2.5rem; border-radius: 999px;
+  width: 2.25rem; height: 2.25rem; border-radius: 0.5625rem;
 }
+.avatar.round { border-radius: 999px; }
 
+/* Capsule badge. */
 .chip {
   display: inline-flex; align-items: center; flex-shrink: 0;
-  border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.6875rem; font-weight: 650;
+  border-radius: 999px; padding: 0.15rem 0.55rem; font-size: 0.75rem; font-weight: 600;
 }
 
-/* Filter chips (History). */
+/* Filter capsules (History). */
 .pill {
-  flex-shrink: 0; border-radius: 999px; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 550;
-  background: var(--surface); color: var(--text); transition: background-color 0.15s, color 0.15s;
+  flex-shrink: 0; border-radius: 999px; padding: 0.45rem 0.95rem; font-size: 0.9375rem; font-weight: 500;
+  background: var(--fill); color: var(--text); transition: background-color 0.15s, color 0.15s;
 }
-.pill[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
+.pill:active { opacity: 0.7; }
+.pill[aria-current="true"] { background: var(--text); color: var(--bg); }
 
-/* Segmented control (pill track with a sliding thumb). */
-.seg { position: relative; display: grid; border-radius: 999px; background: var(--surface-2); padding: 0.25rem; }
+/* Segmented control (iOS 26: capsule track with a raised thumb). */
+.seg { position: relative; display: grid; border-radius: 999px; background: var(--fill); padding: 0.1875rem; }
 .seg-thumb {
-  position: absolute; top: 0.25rem; bottom: 0.25rem; left: 0.25rem; border-radius: 999px;
-  background: var(--surface); box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
-  transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.3, 1);
+  position: absolute; top: 0.1875rem; bottom: 0.1875rem; left: 0.1875rem; border-radius: 999px;
+  background: var(--surface); box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+  transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
-@media (prefers-color-scheme: dark) { .seg-thumb { background: var(--surface-3); } }
+/* A segment that is a <label> around a radio, for forms without JS. */
+.seg-opt { border-radius: 999px; text-align: center; cursor: pointer; transition: background-color 0.2s; }
+.seg-opt:has(:checked) {
+  background: var(--surface); font-weight: 600;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+}
+.seg-opt:has(:focus-visible) { outline: 2px solid var(--accent); }
+@media (prefers-color-scheme: dark) {
+  .seg-thumb, .seg-opt:has(:checked) { background: #636366; }
+}
 
-/* Round tick (paid / not paid). */
+/* Round checkmark (paid / not paid), like Reminders. */
 .tick {
   display: grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 999px;
-  border: 2px solid color-mix(in srgb, var(--muted) 55%, transparent); color: transparent;
-  transition: transform 0.12s, background-color 0.15s, border-color 0.15s;
+  border: 1.75px solid var(--chevron); color: transparent;
+  transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.15s, border-color 0.15s;
 }
-.tick:active { transform: scale(0.88); }
+.tick:active { transform: scale(0.85); }
 .tick.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tick.is-pending { color: var(--accent); cursor: progress; }
+.tick.on.is-pending { color: var(--on-accent); }
 
-/* Small tinted pill link (Net position, Breakdown). */
+/* Activity indicator for buttons that are saving. Takes the text colour. */
+.spinner {
+  display: inline-block; flex-shrink: 0; width: 1.1em; height: 1.1em; border-radius: 999px;
+  border: 2.25px solid currentColor; border-right-color: transparent; opacity: 0.85;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn.is-pending { opacity: 0.75; cursor: progress; }
+
+/* Small capsule link (Net position, Breakdown). */
 .tonal-pill {
   display: inline-flex; align-items: center; gap: 0.4rem;
-  border-radius: 999px; padding: 0.45rem 0.85rem; font-size: 0.875rem;
-  background: var(--surface); transition: background-color 0.15s;
+  border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.9375rem;
+  background: var(--fill); transition: opacity 0.15s;
 }
-.tonal-pill:active { background: var(--surface-3); }
+.tonal-pill:active { opacity: 0.6; }
 
-.notice { display: flex; align-items: center; gap: 0.5rem; border-radius: 1.25rem; padding: 0.8rem 1rem; font-size: 0.875rem; }
+.notice { display: flex; align-items: center; gap: 0.5rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.9375rem; }
 
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 
-/* Bars for card use and payoff progress. */
-.meter { height: 0.375rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+/* Linear ProgressView: card use and payoff progress. */
+.meter { height: 0.25rem; border-radius: 999px; background: var(--fill-2); overflow: hidden; }
 .meter > span, .meter > div { display: block; height: 100%; border-radius: inherit; }
 
-/* ---------- Floating bottom navigation ---------- */
+/* ---------- Floating Liquid Glass tab bar ---------- */
 .navbar {
-  background: var(--nav); box-shadow: var(--nav-shadow);
-  backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: var(--glass); box-shadow: var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+}
+/* The selected tab sits in a soft lens. */
+.tab-lens { background: var(--fill); }
+
+/* Reduce Transparency: glass turns opaque. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .navbar, .appbar .btn-icon { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .glass-tint { background: var(--accent); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 }
 
@@ -280,7 +381,7 @@ details > summary::-webkit-details-marker { display: none; }
 @keyframes day-in { from { transform: scaleY(0.15); opacity: 0; } }
 @keyframes mark-in { from { opacity: 0; transform: translateY(-6px); } }
 
-/* Page content eases in, like One UI screen transitions. */
+/* Page content eases in, like iOS screen transitions. */
 .page-in { animation: page-in 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -296,8 +397,8 @@ details > summary::-webkit-details-marker { display: none; }
 .coins { position: relative; width: 56px; height: 60px; }
 .coin {
   position: absolute; left: 6px; width: 44px; height: 15px; border-radius: 50%;
-  background: linear-gradient(180deg, #d4e7ff 0%, #3e91ff 42%, #1d5fc9 100%);
-  box-shadow: inset 0 -3px 0 #174c9e, inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 14px rgb(62 145 255 / 0.22);
+  background: linear-gradient(180deg, #cfe4ff 0%, #0a84ff 42%, #0058c4 100%);
+  box-shadow: inset 0 -3px 0 #00449a, inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 14px rgb(10 132 255 / 0.22);
   opacity: 0;
   animation: 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite both;
 }
@@ -306,7 +407,7 @@ details > summary::-webkit-details-marker { display: none; }
 .coin-3 { bottom: 24px; animation-name: coin-3; }
 .coin-shadow {
   position: absolute; left: 4px; bottom: 0; width: 48px; height: 10px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(62 145 255 / 0.3), transparent);
+  background: radial-gradient(closest-side, rgb(10 132 255 / 0.3), transparent);
   animation: coin-shadow 2.6s ease-in-out infinite both;
 }
 /* Static stack, used as the mark on the login screen. */
@@ -331,7 +432,7 @@ details > summary::-webkit-details-marker { display: none; }
   44%  { opacity: 1; transform: translateY(0) scale(1.08, 0.78); filter: none; }
   49%  { transform: translateY(-3px) scale(1); }
   52%  { opacity: 1; transform: translateY(0); filter: none; }
-  60%  { filter: brightness(1.25) drop-shadow(0 0 6px rgb(62 145 255 / 0.7)); }
+  60%  { filter: brightness(1.25) drop-shadow(0 0 6px rgb(10 132 255 / 0.7)); }
   68%, 78% { opacity: 1; transform: translateY(0); filter: none; }
   92%, 100% { opacity: 0; transform: translateY(-22px); }
 }
@@ -358,6 +459,7 @@ details > summary::-webkit-details-marker { display: none; }
 @keyframes shimmer { to { transform: translateX(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 1.6s; }
   .loader, .coin, .coin-shadow, .dots span, .skel::after, .runway-fill .day, .runway-fill .mark, .page-in { animation: none; }
   .coin, .coin-shadow { opacity: 1; }
   .btn, .field, .btn-icon, .switch, .switch::after, .seg-thumb, .appbar, .appbar-title { transition: none; }

@@ -17,7 +17,7 @@ const str = (fd: FormData, k: string) => {
 const money = (fd: FormData, k: string) => {
   const v = str(fd, k);
   if (v === null) return null;
-  const n = Number(v.replace(/,/g, ""));
+  const n = Number(v.replace(/[,\s]/g, "")); // allow "1,250" or "1 250"
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
 };
 const int = (fd: FormData, k: string) => {
@@ -175,7 +175,14 @@ const isDate = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.t
 
 // ------------------------------------------------------------------ fixed payments (the D tick)
 
-/** Tick a fixed payment for a month. Records the expense unless account is "none". */
+/** Postgres "unique_violation": the row is already there. */
+const UNIQUE_VIOLATION = "23505";
+
+/**
+ * Tick a fixed payment for a month. Records the expense unless account is "none".
+ * The mark is claimed first (unique per item and month), so a double tap or a
+ * retried request finds it taken and records nothing a second time.
+ */
 export async function tickRecurring(fd: FormData) {
   const itemId = str(fd, "item_id");
   const ym = str(fd, "month");
@@ -183,24 +190,35 @@ export async function tickRecurring(fd: FormData) {
   const amount = money(fd, "amount");
   const date = str(fd, "date") ?? todayColombo();
   if (!itemId || !isYm(ym) || !account) return;
+  if (account !== "none" && (!amount || Number.isNaN(amount) || amount <= 0)) return;
   const supabase = await createClient();
 
-  let txnId: string | null = null;
+  const { data: mark, error: claimError } = await supabase
+    .from("recurring_marks")
+    .insert({ recurring_item_id: itemId, month: monthRange(ym).start, transaction_id: null })
+    .select("id")
+    .single();
+  if (claimError) {
+    if (claimError.code !== UNIQUE_VIOLATION) throw new Error(claimError.message);
+    // Already ticked (e.g. a second tap): nothing more to record.
+    revalidateAll();
+    redirect(`/pay?month=${ym}`);
+  }
+
   if (account !== "none") {
-    if (!amount || Number.isNaN(amount) || amount <= 0) return;
     const { data: item } = await supabase.from("recurring_items").select("name").eq("id", itemId).maybeSingle();
     const { data, error } = await supabase
       .from("transactions")
       .insert({ kind: "expense", amount, date, from_account_id: account, recurring_item_id: itemId, note: item?.name ?? null })
       .select("id")
       .single();
-    if (error) throw new Error(error.message);
-    txnId = data.id;
+    if (error) {
+      await supabase.from("recurring_marks").delete().eq("id", mark.id); // let them try again
+      throw new Error(error.message);
+    }
+    const { error: linkError } = await supabase.from("recurring_marks").update({ transaction_id: data.id }).eq("id", mark.id);
+    if (linkError) throw new Error(linkError.message);
   }
-  const { error } = await supabase
-    .from("recurring_marks")
-    .upsert({ recurring_item_id: itemId, month: monthRange(ym).start, transaction_id: txnId }, { onConflict: "recurring_item_id,month" });
-  if (error) throw new Error(error.message);
   revalidateAll();
   redirect(`/pay?month=${ym}`);
 }
@@ -383,13 +401,30 @@ export async function markInstalment(fd: FormData) {
   const date = str(fd, "date") ?? todayColombo();
   const back = str(fd, "back");
   if (!planId || !isYm(month) || !account) return;
+  const dest = back?.startsWith("/") ? back : "/pay";
   const supabase = await createClient();
 
-  let txnId: string | null = null;
+  let plan: { name: string; card_account_id: string; months: number } | null = null;
   if (account !== "none") {
     if (!amount || Number.isNaN(amount) || amount <= 0) return;
-    const { data: plan } = await supabase.from("instalment_plans").select("name,card_account_id,months").eq("id", planId).maybeSingle();
-    if (!plan || plan.card_account_id === account) return;
+    const { data } = await supabase.from("instalment_plans").select("name,card_account_id,months").eq("id", planId).maybeSingle();
+    if (!data || data.card_account_id === account) return;
+    plan = data;
+  }
+
+  // Claim the mark first (unique per plan and month) so a double tap can't pay twice.
+  const { data: mark, error: claimError } = await supabase
+    .from("instalment_marks")
+    .insert({ plan_id: planId, month: monthRange(month).start, transaction_id: null })
+    .select("id")
+    .single();
+  if (claimError) {
+    if (claimError.code !== UNIQUE_VIOLATION) throw new Error(claimError.message);
+    revalidateAll();
+    redirect(dest);
+  }
+
+  if (plan) {
     const no = int(fd, "no");
     const { data, error } = await supabase
       .from("transactions")
@@ -403,15 +438,15 @@ export async function markInstalment(fd: FormData) {
       })
       .select("id")
       .single();
-    if (error) throw new Error(error.message);
-    txnId = data.id;
+    if (error) {
+      await supabase.from("instalment_marks").delete().eq("id", mark.id); // let them try again
+      throw new Error(error.message);
+    }
+    const { error: linkError } = await supabase.from("instalment_marks").update({ transaction_id: data.id }).eq("id", mark.id);
+    if (linkError) throw new Error(linkError.message);
   }
-  const { error } = await supabase
-    .from("instalment_marks")
-    .upsert({ plan_id: planId, month: monthRange(month).start, transaction_id: txnId }, { onConflict: "plan_id,month" });
-  if (error) throw new Error(error.message);
   revalidateAll();
-  redirect(back?.startsWith("/") ? back : "/pay");
+  redirect(dest);
 }
 
 /** Undo an instalment tick, and delete the payment it recorded. */

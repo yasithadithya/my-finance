@@ -9,6 +9,7 @@ import {
   saveRecurringItem,
   saveStatement,
 } from "@/app/actions";
+import AmountInput from "@/components/AmountInput";
 import type { Account, InstalmentPlan, RecurringItem, Receivable, Statement } from "@/lib/types";
 
 type Opt = Pick<Account, "id" | "name">;
@@ -31,7 +32,7 @@ export function RecurringForm({ initial, accounts }: { initial?: RecurringItem; 
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="amount">Amount</label>
-          <input id="amount" name="amount" inputMode="decimal" defaultValue={initial?.amount ?? ""} className="field num" required />
+          <AmountInput id="amount" name="amount" defaultValue={initial?.amount ?? ""} className="field num" required />
         </div>
         <div>
           <label className="label" htmlFor="due_day">Due day (optional)</label>
@@ -112,7 +113,7 @@ export function PlanForm({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="total_price">Price</label>
-          <input id="total_price" name="total_price" inputMode="decimal" value={total} onChange={(e) => setTotal(e.target.value)} className="field num" required />
+          <AmountInput id="total_price" name="total_price" value={total} onValueChange={setTotal} className="field num" required />
         </div>
         <div>
           <label className="label" htmlFor="months">Months</label>
@@ -124,7 +125,7 @@ export function PlanForm({
         </div>
         <div>
           <label className="label" htmlFor="monthly_amount">Monthly</label>
-          <input id="monthly_amount" name="monthly_amount" inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="auto" className="field num" />
+          <AmountInput id="monthly_amount" name="monthly_amount" value={monthly} onValueChange={setMonthly} placeholder="auto" className="field num" />
         </div>
       </div>
       <p className="hint">
@@ -134,7 +135,7 @@ export function PlanForm({
         <label className="label" htmlFor="first_billing_month">First billed on the statement of</label>
         <input id="first_billing_month" name="first_billing_month" type="month" defaultValue={initial?.first_billing_month.slice(0, 7) ?? purchase?.firstMonth ?? thisMonth} className="field" required />
       </div>
-      {preview && <p className="num rounded-2xl bg-accent/10 px-4 py-3 text-sm font-medium text-accent">{preview}</p>}
+      {preview && <p className="num rounded-xl bg-accent/10 px-4 py-3 text-sm font-medium text-accent">{preview}</p>}
       <Err state={state} />
       <button className="btn w-full" disabled={pending}>
         {pending ? "Saving…" : initial ? "Save plan" : purchase ? "Convert to instalments" : "Add plan"}
@@ -163,7 +164,7 @@ export function StatementForm({ cardId, initial, today }: { cardId: string; init
       </div>
       <div>
         <label className="label" htmlFor="statement_balance">Amount due</label>
-        <input id="statement_balance" name="statement_balance" inputMode="decimal" defaultValue={initial?.statement_balance ?? ""} className="field num" required />
+        <AmountInput id="statement_balance" name="statement_balance" defaultValue={initial?.statement_balance ?? ""} className="field num" required />
         {!initial && <p className="hint mt-1.5">For a statement from before you started the app, enter what&apos;s still left to pay.</p>}
       </div>
       <Err state={state} />
@@ -186,7 +187,7 @@ export function ReceivableForm({ initial }: { initial?: Receivable }) {
         </div>
         <div>
           <label className="label" htmlFor="amount">Amount</label>
-          <input id="amount" name="amount" inputMode="decimal" defaultValue={initial?.amount ?? ""} className="field num" required />
+          <AmountInput id="amount" name="amount" defaultValue={initial?.amount ?? ""} className="field num" required />
         </div>
       </div>
       <div>
@@ -227,7 +228,7 @@ export function ReceiveForm({ id, outstanding, accounts, today }: { id: string; 
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="recv_amount">Amount</label>
-          <input id="recv_amount" name="amount" inputMode="decimal" defaultValue={outstanding.toFixed(2)} className="field num" required />
+          <AmountInput id="recv_amount" name="amount" defaultValue={outstanding.toFixed(2)} className="field num" required />
         </div>
         <div>
           <label className="label" htmlFor="recv_date">Date</label>
@@ -252,12 +253,12 @@ export function ReconcileForm({ account }: { account: Account }) {
       {isCard && account.credit_limit ? (
         <div>
           <label className="label" htmlFor="available_credit">Available credit your bank app shows</label>
-          <input id="available_credit" name="available_credit" inputMode="decimal" className="field num" required />
+          <AmountInput id="available_credit" name="available_credit" className="field num" required />
         </div>
       ) : (
         <div>
           <label className="label" htmlFor="actual_balance">Balance your bank shows</label>
-          <input id="actual_balance" name="actual_balance" inputMode="decimal" className="field num" required />
+          <AmountInput allowNegative id="actual_balance" name="actual_balance" className="field num" required />
           {isDebt && <p className="hint mt-1.5">Money you owe is negative, e.g. −25000.</p>}
         </div>
       )}

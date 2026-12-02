@@ -18,6 +18,8 @@ import Amount from "@/components/Amount";
 import MonthRunway from "@/components/MonthRunway";
 import MonthNav from "@/components/MonthNav";
 import PageHeader from "@/components/PageHeader";
+import PendingButton from "@/components/PendingButton";
+import AmountInput from "@/components/AmountInput";
 import { Icon, ICONS } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
@@ -180,9 +182,9 @@ function InstalmentRow({ i, today, ym, payFrom }: { i: InstalmentDue; today: str
           <form action={unmarkInstalment}>
             <input type="hidden" name="mark_id" value={i.mark.id} />
             <input type="hidden" name="back" value={back} />
-            <button className="tick on" aria-label={`Undo ${i.plan.name}`} title="Tap to undo">
+            <PendingButton className="tick on" aria-label={`Undo ${i.plan.name}`} title="Tap to undo">
               <Check />
-            </button>
+            </PendingButton>
           </form>
         </span>
       </li>
@@ -222,9 +224,9 @@ function InstalmentRow({ i, today, ym, payFrom }: { i: InstalmentDue; today: str
             {payFrom.length > 0 && <optgroup label="Paid into the card from"><AccountOptions list={payFrom} /></optgroup>}
             <option value="none">Just tick (paid with the card bill)</option>
           </select>
-          <input name="amount" inputMode="decimal" defaultValue={i.amount.toFixed(2)} className="field num" aria-label="Amount" />
+          <AmountInput name="amount" defaultValue={i.amount.toFixed(2)} className="field num" aria-label="Amount" />
           <input name="date" type="date" defaultValue={today} className="field" aria-label="Date" />
-          <button className="btn col-span-2">Mark paid</button>
+          <PendingButton className="btn col-span-2" pendingText="Saving…">Mark paid</PendingButton>
         </form>
       </details>
     </li>
@@ -260,9 +262,9 @@ function BillRow({ s, payFrom, today, ym }: { s: StatementView; payFrom: Account
             <select name="from_account_id" className="field col-span-2" defaultValue={payFrom[0].id}>
               <AccountOptions list={payFrom} />
             </select>
-            <input name="amount" inputMode="decimal" defaultValue={s.remaining.toFixed(2)} className="field num" aria-label="Amount" />
+            <AmountInput name="amount" defaultValue={s.remaining.toFixed(2)} className="field num" aria-label="Amount" />
             <input name="date" type="date" defaultValue={today} className="field" aria-label="Date" />
-            <button className="btn col-span-2">Record payment</button>
+            <PendingButton className="btn col-span-2" pendingText="Recording…">Record payment</PendingButton>
           </form>
         </details>
       )}
@@ -307,9 +309,9 @@ function ItemRow({
           <form action={untickRecurring}>
             <input type="hidden" name="mark_id" value={item.mark.id} />
             <input type="hidden" name="month" value={ym} />
-            <button className="tick on" aria-label={`Undo ${item.name}`} title="Tap to undo">
+            <PendingButton className="tick on" aria-label={`Undo ${item.name}`} title="Tap to undo">
               <Check />
-            </button>
+            </PendingButton>
           </form>
         </span>
       </li>
@@ -336,7 +338,7 @@ function ItemRow({
             <input type="hidden" name="account_id" value={from.id} />
             <input type="hidden" name="amount" value={item.amount} />
             <input type="hidden" name="date" value={date} />
-            <button className={ring} aria-label={`Mark ${item.name} paid`}><Check /></button>
+            <PendingButton className={ring} aria-label={`Mark ${item.name} paid`}><Check /></PendingButton>
           </form>
         </span>
       </li>
@@ -363,9 +365,9 @@ function ItemRow({
             ))}
             <option value="none">Just tick (don&apos;t record)</option>
           </select>
-          <input name="amount" inputMode="decimal" defaultValue={item.amount.toFixed(2)} className="field num" aria-label="Amount" />
+          <AmountInput name="amount" defaultValue={item.amount.toFixed(2)} className="field num" aria-label="Amount" />
           <input name="date" type="date" defaultValue={date} className="field" aria-label="Date" />
-          <button className="btn col-span-2">Mark paid</button>
+          <PendingButton className="btn col-span-2" pendingText="Saving…">Mark paid</PendingButton>
         </form>
       </details>
     </li>

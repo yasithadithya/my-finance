@@ -76,7 +76,7 @@ export default async function Home() {
   return (
     <div className="page-in space-y-6">
       {/* Viewing area: the one number that matters, with room to breathe. */}
-      <section className="px-1 pt-[clamp(2.5rem,10vh,5.5rem)]">
+      <section className="px-1 pt-[clamp(1.5rem,6vh,3.5rem)]">
         <h1 className="text-[0.9375rem] font-semibold text-muted">Can spend now</h1>
         <p className={`mt-1.5 text-[2.875rem] ${canSpend < 0 ? "text-out" : ""}`}>
           <Amount value={canSpend} />
