@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import BottomNav from "@/components/BottomNav";
 import MoodTint from "@/components/MoodTint";
 
+// Every page here is for the signed-in user, so none can be built ahead of time.
+export const dynamic = "force-dynamic";
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
