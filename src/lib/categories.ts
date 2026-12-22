@@ -91,7 +91,7 @@ export function budgetState(spent: number, budget: number): BudgetState {
 }
 
 /** Home banners for budgets that are nearly or fully used. */
-export function budgetReminders(rows: SpendRow[], ym: string): Reminder[] {
+export function budgetReminders(rows: SpendRow[], ym: string, money: (n: number) => string = lkr): Reminder[] {
   const out: Reminder[] = [];
   for (const { category: c, spent } of rows) {
     if (!c?.budget || c.hidden) continue;
@@ -103,8 +103,8 @@ export function budgetReminders(rows: SpendRow[], ym: string): Reminder[] {
       title: state === "over" ? `${c.name} is over budget` : `${c.name} budget is nearly used`,
       body:
         state === "over"
-          ? `${lkr(spent - c.budget)} over the ${lkr(c.budget)} limit.`
-          : `${lkr(c.budget - spent)} left of ${lkr(c.budget)}.`,
+          ? `${money(spent - c.budget)} over the ${money(c.budget)} limit.`
+          : `${money(c.budget - spent)} left of ${money(c.budget)}.`,
       href: `/spending?month=${ym}`,
       push: false,
     });

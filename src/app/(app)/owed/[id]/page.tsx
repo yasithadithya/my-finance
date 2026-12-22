@@ -46,7 +46,7 @@ export default async function OwedItemPage({
 
       {r.outstanding > 0 && into.length > 0 && (
         <section className="card p-4">
-          <h2 className="mb-3 px-1 text-[1.0625rem] font-semibold">Got paid?</h2>
+          <h2 className="mb-3 text-[1.0625rem] font-semibold">Got paid?</h2>
           <ReceiveForm id={r.id} outstanding={r.outstanding} accounts={into} today={todayColombo()} />
         </section>
       )}

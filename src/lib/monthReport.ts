@@ -4,14 +4,15 @@ import { loadChecklist, loadReceivables, type ChecklistItem, type ReceivableView
 import { dueStatementMonths, ensureStatements, instalmentsDueIn, instalmentsInMonth, type InstalmentDue, type StatementView } from "@/lib/statements";
 import type { Account, InstalmentPlan, Txn } from "@/lib/types";
 
-/** How a transaction counts in the month. Same rules as the `monthly_summary` view. */
+/** How a transaction counts in the month. `inOut` in totals.ts adds them up. */
 export type TxnCategory =
   | "Income"
   | "Fixed payment"
   | "Other spending"
   | "Instalment purchase" // on a plan: the monthly instalment counts instead
   | "Instalment interest" // part of the monthly instalment
-  | "Debt payment"
+  | "Card payment" // not money out: the purchases on the card already are
+  | "Loan payment"
   | "Transfer"
   | "Adjustment";
 
@@ -35,7 +36,7 @@ export interface MonthReport {
   isCurrent: boolean;
   txns: ReportTxn[]; // oldest first
   accounts: ReportAccount[];
-  /** Instalments billed on this month's statements (the figure Home uses). */
+  /** Instalments billed on this month's statements. */
   instalmentsBilled: number;
   bills: StatementView[];
   instalments: InstalmentDue[];
@@ -70,7 +71,7 @@ export function categorise(t: Txn, byId: Map<string, Account>, plans: Instalment
   if (t.kind === "adjustment") return "Adjustment";
   if (t.kind === "transfer") {
     const to = t.to_account_id ? byId.get(t.to_account_id)?.type : undefined;
-    return to === "credit_card" || to === "loan" ? "Debt payment" : "Transfer";
+    return to === "credit_card" ? "Card payment" : to === "loan" ? "Loan payment" : "Transfer";
   }
   if (t.recurring_item_id) return "Fixed payment";
   if (t.instalment_plan_id) return "Instalment interest";
@@ -141,7 +142,7 @@ export async function loadMonthReport(supabase: DB, ym: string): Promise<MonthRe
     instalmentsBilled: instalmentsInMonth(plans, ym),
     // Same as the Pay tab: bills due in the month, plus any unpaid ones in the current month.
     bills: statements
-      .filter((s) => (s.due_date >= start && s.due_date < end) || (isCurrent && s.status !== "paid"))
+      .filter((s) => (s.due_date >= start && s.due_date < end) || (isCurrent && s.remaining > 0))
       .sort((a, b) => a.due_date.localeCompare(b.due_date)),
     instalments: instalmentsDueIn(ym, plans, cards, statements, marks),
     checklist,

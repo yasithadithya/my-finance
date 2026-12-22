@@ -3,7 +3,8 @@
 // may be used as part of this app; the component itself may not be sold or redistributed.
 import { useEffect, useRef, useState } from "react";
 
-const nf = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const exact = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rupees = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const KEY = "me:odometer:";
 
 /** SwiftUI's `.smooth`: a spring with no bounce, so a roll never shows a digit the value never had. */
@@ -12,7 +13,7 @@ function smooth(t: number) {
   return Math.min(1, 1 - Math.exp(-w * t) * (1 + w * t));
 }
 
-/** How far digit `position` (0 = cents' last digit) has turned at `magnitude` in cents, carrying from the digits below. */
+/** How far digit `position` (0 = the last digit) has turned at `magnitude`, carrying from the digits below. */
 function roll(position: number, magnitude: number): number {
   if (position === 0) return magnitude % 10;
   const digit = Math.floor(magnitude / 10 ** position) % 10;
@@ -30,16 +31,21 @@ export default function Amount({
   value,
   className = "",
   sign = false,
+  whole = false,
   track,
 }: {
   value: number;
   className?: string;
   /** Show "+" for positive values. */
   sign?: boolean;
+  /** Whole rupees, no cents. */
+  whole?: boolean;
   /** A name for this figure, so it can roll from what it showed last time. */
   track?: string;
 }) {
-  const target = Math.round(Math.abs(value) * 100);
+  const nf = whole ? rupees : exact;
+  const scale = whole ? 1 : 100; // what the last digit counts: rupees or cents
+  const target = Math.round(Math.abs(value) * scale);
   const [shown, setShown] = useState(target);
   const [delta, setDelta] = useState<number | null>(null);
   const [rolling, setRolling] = useState(false);
@@ -50,7 +56,7 @@ export default function Amount({
     if (track) {
       try {
         const prev = sessionStorage.getItem(KEY + track);
-        if (prev !== null) from = Math.round(Math.abs(Number(prev)) * 100);
+        if (prev !== null) from = Math.round(Math.abs(Number(prev)) * scale);
         sessionStorage.setItem(KEY + track, String(value));
         if (prev !== null && Number(prev) !== value) {
           setDelta(value - Number(prev));
@@ -85,9 +91,10 @@ export default function Amount({
   }, [target, track]);
 
   // Lay out for the larger of where it is and where it's going, so no digit is cut off mid-roll.
-  const layout = nf.format(Math.max(Math.round(shown), target) / 100);
+  const layout = nf.format(Math.max(Math.round(shown), target) / scale);
   const digits = layout.replace(/\D/g, "").length;
-  const prefix = value < 0 ? "−" : sign && value > 0 ? "+" : "";
+  const prefix = !target ? "" : value < 0 ? "−" : sign ? "+" : "";
+  const point = layout.includes(".") ? layout.indexOf(".") : layout.length;
   let place = digits; // counts down to 0 across the string
 
   return (
@@ -96,7 +103,7 @@ export default function Amount({
       {prefix && <span aria-hidden>{prefix}</span>}
       <span className="odo-tape" aria-hidden>
         {layout.split("").map((ch, i) => {
-          const cents = i > layout.indexOf(".");
+          const cents = i > point;
           if (!/\d/.test(ch)) return <span key={`l${i}`} className={cents || ch === "." ? "cents" : ""}>{ch}</span>;
           const position = --place;
           const r = roll(position, shown);

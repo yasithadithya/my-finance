@@ -6,6 +6,14 @@ export function lkr(n: number | string | null | undefined): string {
   return (v < 0 ? "−Rs " : "Rs ") + nf.format(Math.abs(v));
 }
 
+const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/** Whole rupees, for summaries: "Rs 12,346". Use `lkr` where the exact amount matters. */
+export function lkr0(n: number): string {
+  const v = Math.round(n);
+  return (v < 0 ? "−Rs " : "Rs ") + nf0.format(Math.abs(v));
+}
+
 export const num = (n: number | string | null | undefined) => Number(n ?? 0);
 
 /** Today's date in Sri Lanka as YYYY-MM-DD (servers run in UTC). */

@@ -33,7 +33,7 @@ export default async function SpendingPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="page-in space-y-6">
-      <PageHeader title="Spending" back={back} action={<Link href="/categories" className="link px-2 text-[0.9375rem]">Edit</Link>}>
+      <PageHeader title="Spending" back={back} action={<Link href="/categories" className="link text-[0.9375rem]">Edit</Link>}>
         <p className="mt-2 text-[2.5rem]"><Amount value={total} /></p>
         <p className="num mt-1 text-[0.8125rem] text-muted">{lkr(before)} in {last}</p>
         <MonthNav label={monthLabel(ym)} prev={link(shiftMonth(ym, -1))} next={link(shiftMonth(ym, 1))} />

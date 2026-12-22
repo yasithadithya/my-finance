@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { dayIn, monthLabel, round2, shortDate } from "@/lib/format";
 import type { MonthReport, TxnCategory } from "@/lib/monthReport";
+import { inOut } from "@/lib/totals";
 import { instalmentPaid } from "@/lib/statements";
 import { RECEIVABLE_STATUS_LABEL, type AccountType } from "@/lib/types";
 
@@ -190,7 +191,7 @@ export function buildMonthWorkbook(r: MonthReport): ExcelJS.Workbook {
       b.statement_balance,
       b.paid,
       b.remaining,
-      b.status === "paid" ? "Paid" : b.status === "overdue" ? "Overdue" : "Due",
+      b.status === "paid" ? "Paid" : b.status === "overdue" ? "Overdue" : b.status === "carried" ? "On next bill" : "Due",
     ]),
     "No card bills due.",
   );
@@ -297,17 +298,17 @@ export function buildMonthWorkbook(r: MonthReport): ExcelJS.Workbook {
   note(summary, row, `Amounts in LKR. Exported ${asAt}.`);
   row += 2;
 
-  // Same figures as In / Out / Left on Home.
-  const moneyIn = total("Income");
-  const moneyOut = sum([total("Fixed payment"), total("Other spending"), r.instalmentsBilled, total("Debt payment")]);
+  // Same rules as In / Out on Home, for the calendar month instead of the pay cycle.
+  const { out: moneyOut, left: monthLeft } = inOut(r.txns, r.instalmentsBilled);
   heading(summary, row++, "Money in and out");
   const inRow = line("Money in", byCategory("Income"));
   const outFirst = line("Fixed payments", byCategory("Fixed payment"));
   line("Other spending", byCategory("Other spending"));
   line("Instalments", r.instalmentsBilled);
-  const outLast = line("Card and loan payments", byCategory("Debt payment"));
+  const outLast = line("Loan payments", byCategory("Loan payment"));
   const outRow = line("Money out", calc(`SUM(B${outFirst}:B${outLast})`, moneyOut), true);
-  line("Left", calc(`B${inRow}-B${outRow}`, round2(moneyIn - moneyOut)), true);
+  line("Left", calc(`B${inRow}-B${outRow}`, monthLeft), true);
+  line("Card payments (not in money out: the purchases already are)", byCategory("Card payment"));
   row++;
 
   heading(summary, row++, r.isCurrent ? "Balances so far" : "Balances at month end");

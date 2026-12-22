@@ -13,21 +13,21 @@ const ORDER: AccountType[] = ["bank", "cash", "savings", "fd", "credit_card", "l
 
 /** Icon and tint for each kind of account. */
 const TYPE_LOOK: Record<AccountType, { icon: string; cls: string }> = {
-  bank: { icon: ICONS.bank, cls: "bg-accent text-white" },
+  bank: { icon: ICONS.bank, cls: "bg-[#1f7ae0] text-white" },
   cash: { icon: ICONS.cash, cls: "bg-green text-white" },
-  savings: { icon: ICONS.piggy, cls: "bg-purple text-white" },
+  savings: { icon: ICONS.piggy, cls: "bg-[#e0528f] text-white" },
   fd: { icon: ICONS.lock, cls: "bg-teal text-white" },
   credit_card: { icon: ICONS.card, cls: "bg-orange text-white" },
   loan: { icon: ICONS.loan, cls: "bg-out text-white" },
 };
 
 const MORE = [
-  { href: "/goals", label: "Savings goals", icon: ICONS.target, cls: "bg-purple text-white" },
+  { href: "/goals", label: "Savings goals", icon: ICONS.target, cls: "bg-[#1f7ae0] text-white" },
   { href: "/spending", label: "Spending by category", icon: ICONS.pie, cls: "bg-orange text-white" },
   { href: "/categories", label: "Categories and budgets", icon: ICONS.tag, cls: "bg-teal text-white" },
   { href: "/debts", label: "Debts and payoff plan", icon: ICONS.trend, cls: "bg-out text-white" },
   { href: "/owed", label: "Money owed to me", icon: ICONS.people, cls: "bg-green text-white" },
-  { href: "/pay/items", label: "Fixed payments", icon: ICONS.repeat, cls: "bg-indigo text-white" },
+  { href: "/pay/items", label: "Fixed payments", icon: ICONS.repeat, cls: "bg-gray text-white" },
 ];
 
 export default async function AccountsPage() {

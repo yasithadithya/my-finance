@@ -51,7 +51,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
                 <Link href={`/accounts/${a.id}`} className="flex items-center justify-between gap-3 px-4 py-3">
                   <span className="min-w-0">
                     <span className="block truncate text-[0.9375rem] font-medium">{a.name}</span>
-                    <span className="block truncate text-[0.8125rem] text-muted">
+                    <span className="block text-[0.8125rem] text-muted">
                       {a.interest_rate ? `${a.interest_rate}% a year` : "No interest rate set"}
                       {d.balance < -a.balance! - 0.005 && ` · ${lkr(d.balance)} outside instalments`}
                     </span>
@@ -80,7 +80,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
 
       {debtAccounts.length > 0 && (
         <section className="card p-4">
-          <h2 className="mb-3 px-1 text-[1.0625rem] font-semibold">Payoff planner</h2>
+          <h2 className="mb-3 text-[1.0625rem] font-semibold">Payoff planner</h2>
           <form className="space-y-3">
             <div>
               <label className="label" htmlFor="budget">I can put this toward debt each month</label>

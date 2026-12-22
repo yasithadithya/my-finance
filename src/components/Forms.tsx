@@ -140,7 +140,7 @@ export function PlanForm({
         <input id="first_billing_month" name="first_billing_month" type="month" defaultValue={initial?.first_billing_month.slice(0, 7) ?? purchase?.firstMonth ?? thisMonth} className="field" required />
       </div>
       {categories && !purchase && !initial?.purchase_txn_id && <CategorySelect categories={categories} initial={initial?.category_id} />}
-      {preview && <p className="num rounded-xl bg-accent/10 px-4 py-3 text-sm font-medium text-accent">{preview}</p>}
+      {preview && <p className="num rounded-xl bg-fill px-4 py-3 text-sm font-medium">{preview}</p>}
       <CommitButton title={initial ? "Save plan" : purchase ? "Convert to instalments" : "Add plan"} successTitle="Saved" error={state?.error} />
     </form>
   );

@@ -5,7 +5,7 @@ import { Icon, ICONS, RowChevron } from "@/components/Icons";
 const TONE = {
   out: { cls: "bg-out text-white", icon: ICONS.alert },
   warn: { cls: "bg-orange text-white", icon: ICONS.bell },
-  info: { cls: "bg-accent text-white", icon: ICONS.bell },
+  info: { cls: "bg-gray text-white", icon: ICONS.bell },
 };
 
 export default function Reminders({ items }: { items: Reminder[] }) {
@@ -33,15 +33,15 @@ export default function Reminders({ items }: { items: Reminder[] }) {
   );
 }
 
-export function StatusChip({ status, days }: { status: "paid" | "due" | "overdue"; days: number }) {
+export function StatusChip({ status, days }: { status: "paid" | "due" | "overdue" | "carried"; days: number }) {
   const cls =
     status === "paid"
       ? "bg-in/14 text-in"
       : status === "overdue"
         ? "bg-out/14 text-out"
-        : days <= 7
+        : status === "due" && days <= 7
           ? "bg-warn/16 text-warn"
           : "bg-fill text-muted";
-  const text = status === "paid" ? "Paid" : status === "overdue" ? "Overdue" : days === 0 ? "Due today" : `${days}d left`;
+  const text = status === "paid" ? "Paid" : status === "overdue" ? "Overdue" : status === "carried" ? "On next bill" : days === 0 ? "Due today" : `${days}d left`;
   return <span className={`chip ${cls}`}>{text}</span>;
 }
