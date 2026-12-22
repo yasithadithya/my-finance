@@ -3,6 +3,9 @@ import type { Account, InstalmentMark, InstalmentPlan } from "@/lib/types";
 
 export type DB = Awaited<ReturnType<typeof createClient>>;
 
+/** The table isn't in the database yet: its migration hasn't been run. */
+export const isMissingTable = (e: { code?: string }) => e.code === "PGRST205" || e.code === "42P01";
+
 /**
  * All accounts with their calculated balance, in display order.
  * `uid` is only needed with the admin client (cron), which skips row-level security.

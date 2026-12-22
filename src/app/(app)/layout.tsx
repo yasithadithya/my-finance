@@ -1,8 +1,14 @@
+import { Suspense } from "react";
 import BottomNav from "@/components/BottomNav";
+import MoodTint from "@/components/MoodTint";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      {/* Streams in, so pages never wait for it. */}
+      <Suspense fallback={null}>
+        <MoodTint />
+      </Suspense>
       <main
         className="mx-auto max-w-md px-4"
         style={{ paddingBottom: "calc(7.5rem + env(safe-area-inset-bottom))", paddingTop: "env(safe-area-inset-top)" }}

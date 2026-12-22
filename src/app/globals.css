@@ -86,7 +86,8 @@
 }
 
 body {
-  background: var(--bg);
+  background: linear-gradient(var(--glow, transparent), transparent) 0 0 / 100% 26rem no-repeat, var(--bg);
+  transition: background-color 0.6s;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 1.0625rem; /* 17pt body */
@@ -939,3 +940,56 @@ details > summary::-webkit-details-marker { display: none; }
   .coin, .coin-shadow { opacity: 1; }
   .appbar, .appbar-title { transition: none; }
 }
+
+/* ---------- Mood: the whole app takes its tint from the plant ---------- */
+/* MoodTint renders [data-mood]. Steady and new keep the standard blue. Money in, money out and
+   warning colours never change, and no accent here is close to them, so figures always read the same. */
+:root:has([data-mood="steady"], [data-mood="new"]) { --glow: rgb(0 122 255 / 0.1); }
+:root:has([data-mood="blooming"]) { --accent: #a93fb5; --bg: #f8f0f7; --surface-2: #f8f0f7; --glow: rgb(238 127 182 / 0.3); }
+:root:has([data-mood="growing"]) { --accent: #0b7a80; --bg: #eef6f3; --surface-2: #eef6f3; --glow: rgb(76 185 140 / 0.28); }
+:root:has([data-mood="thirsty"]) { --accent: #8a6400; --bg: #f7f3e8; --surface-2: #f7f3e8; --glow: rgb(225 180 70 / 0.28); }
+:root:has([data-mood="wilting"]) { --accent: #59627a; --bg: #ecedf1; --surface-2: #ecedf1; --glow: rgb(110 120 145 / 0.3); }
+@media (prefers-color-scheme: dark) {
+  :root:has([data-mood="blooming"]) { --accent: #c45fd3; --bg: #0d060d; --surface-2: #2c2c2e; --glow: rgb(190 70 150 / 0.34); }
+  :root:has([data-mood="growing"]) { --accent: #1b9a9f; --bg: #040b0a; --surface-2: #2c2c2e; --glow: rgb(30 140 120 / 0.34); }
+  :root:has([data-mood="thirsty"]) { --accent: #ab8010; --bg: #0c0903; --surface-2: #2c2c2e; --glow: rgb(150 110 20 / 0.32); }
+  :root:has([data-mood="wilting"]) { --accent: #7985a0; --bg: #07080b; --surface-2: #2c2c2e; --glow: rgb(80 90 115 / 0.34); }
+}
+
+/* ---------- Plant ---------- */
+.plant { all: unset; flex: none; width: 7.25rem; cursor: pointer; border-radius: 1.5rem; -webkit-tap-highlight-color: transparent; }
+.plant:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plant svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plant-top { transform-box: view-box; transform-origin: 60px 88px; animation: plant-sway 5s ease-in-out infinite alternate; }
+.plant-eyes { transform-box: view-box; transform-origin: 60px 109px; animation: plant-blink 4.6s infinite; }
+.plant-flower { transform-origin: 0 0; animation: plant-bloom var(--sp-expressive-ms) var(--sp-expressive) both; }
+.plant .is-tapped { transform-origin: 50% 96%; animation: plant-wiggle 0.7s ease-out; }
+@keyframes plant-sway { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
+@keyframes plant-blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 0.1; } }
+@keyframes plant-bloom { from { scale: 0; rotate: -50deg; } }
+@keyframes plant-wiggle { 15% { rotate: -7deg; } 35% { rotate: 6deg; } 55% { rotate: -4deg; } 75% { rotate: 2deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .plant-top, .plant-eyes, .plant-flower, .plant .is-tapped { animation: none; }
+}
+
+/* ---------- Categories ---------- */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 11px; border-radius: 999px;
+  font-size: 15px; font-weight: 500; background: var(--surface); cursor: pointer;
+  transition: background-color 0.2s, scale var(--sp-elastic-ms) var(--sp-elastic);
+}
+.cat-chip svg { color: var(--cat); }
+.cat-chip:active { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+.cat-chip[aria-pressed="true"] { background: var(--cat); color: #fff; font-weight: 600; }
+.cat-chip[aria-pressed="true"] svg { color: inherit; }
+/* Icon and colour choices in the category form. */
+.look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; background: var(--surface); border-radius: 1.25rem; padding: 12px; }
+.look-icon, .look-color { display: grid; place-items: center; justify-self: center; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; }
+.look-icon { color: var(--muted); }
+.look-icon[aria-pressed="true"] { background: var(--cat); color: #fff; }
+.look-color::before { content: ""; width: 30px; height: 30px; border-radius: 999px; background: var(--cat); }
+.look-color[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--cat); border-radius: 999px; }
+/* A month's spending split by category. */
+.split-bar { display: flex; gap: 2px; height: 0.875rem; border-radius: 999px; overflow: hidden; }
+.split-bar > span { flex-basis: 0; min-width: 3px; }

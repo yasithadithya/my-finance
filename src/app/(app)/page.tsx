@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { budgetReminders, loadCategories, loadSpending } from "@/lib/categories";
+import { getMood, type Mood } from "@/lib/mood";
 import { loadAccounts, loadInstalmentMarks, loadPlans } from "@/lib/data";
 import {
   dueStatementMonths,
@@ -16,6 +18,7 @@ import { isDebtType, type Account, type Txn } from "@/lib/types";
 import TxnRow from "@/components/TxnRow";
 import Reminders, { StatusChip } from "@/components/Reminders";
 import Amount from "@/components/Amount";
+import Plant from "@/components/Plant";
 import MonthRunway from "@/components/MonthRunway";
 import { Icon, ICONS } from "@/components/Icons";
 
@@ -27,13 +30,15 @@ export default async function Home() {
   const today = todayColombo();
   const { start } = monthRange(ym);
 
-  const [accounts, recentRes, checklist, receivables, plans, marks] = await Promise.all([
+  const [accounts, recentRes, checklist, receivables, plans, marks, categories, mood] = await Promise.all([
     loadAccounts(supabase),
     supabase.from("transactions").select("*").order("date", { ascending: false }).order("created_at", { ascending: false }).limit(3),
     loadChecklist(supabase, ym),
     loadReceivables(supabase),
     loadPlans(supabase),
     loadInstalmentMarks(supabase, dueStatementMonths(ym)),
+    loadCategories(supabase),
+    getMood(),
   ]);
   // Statements first: they book any instalment interest the month summary should see.
   const statements = await ensureStatements(supabase, accounts, today);
@@ -41,7 +46,8 @@ export default async function Home() {
   const summaryRes = await supabase.from("monthly_summary").select("*").eq("month", start);
   const thisMonth = monthRow((summaryRes.data ?? [])[0], instalmentsInMonth(plans, ym));
 
-  const reminders = buildReminders(today, statements, checklist, receivables);
+  const budgets = categories?.some((c) => c.budget && !c.hidden) ? budgetReminders((await loadSpending(supabase, ym, categories)).rows, ym) : [];
+  const reminders = [...buildReminders(today, statements, checklist, receivables), ...budgets];
   const latestBill = new Map<string, StatementView>();
   for (const s of statements) if (!latestBill.has(s.account_id)) latestBill.set(s.account_id, s); // newest first
 
@@ -76,7 +82,14 @@ export default async function Home() {
   return (
     <div className="page-in space-y-6">
       {/* Viewing area: the one number that matters, with room to breathe. */}
-      <section className="px-1 pt-[clamp(1.5rem,6vh,3.5rem)]">
+      <section className="px-1 pt-[clamp(1rem,4vh,2.25rem)]">
+        <div className="mb-5 flex items-center gap-4">
+          <Plant mood={mood.key} />
+          <div className="min-w-0">
+            <p className="text-[1.25rem] font-bold leading-tight tracking-tight">{MOOD_TITLE[mood.key]}</p>
+            <p className="num mt-1 text-[0.8125rem] leading-snug text-muted">{moodLine(mood)}</p>
+          </div>
+        </div>
         <h1 className="text-[0.9375rem] font-semibold text-muted">Can spend now</h1>
         <p className={`mt-1.5 text-[2.875rem] ${canSpend < 0 ? "text-out" : ""}`}>
           <Amount value={canSpend} track="can-spend" />
@@ -108,6 +121,7 @@ export default async function Home() {
           <h2 className="text-[0.9375rem] font-semibold">{monthLabel(ym).split(" ")[0]}</h2>
           <div className="flex items-center gap-4">
             <a href={`/api/export?month=${ym}`} className="link text-sm" aria-label={`Export ${monthLabel(ym)} to Excel`}>Excel</a>
+            {categories && <Link href={`/spending?month=${ym}`} className="link text-sm">Spending</Link>}
             <Link href={`/pay?month=${ym}`} className="link text-sm">Pay</Link>
           </div>
         </div>
@@ -149,12 +163,27 @@ export default async function Home() {
           <p className="card p-5 text-[0.9375rem] text-muted">Nothing yet. Tap + to add one.</p>
         ) : (
           <ul className="ledger">
-            {(recentRes.data as Txn[]).map((t) => <TxnRow key={t.id} t={t} byId={byId} />)}
+            {(recentRes.data as Txn[]).map((t) => <TxnRow key={t.id} t={t} byId={byId} categories={categories} />)}
           </ul>
         )}
       </section>
     </div>
   );
+}
+
+const MOOD_TITLE: Record<Mood["key"], string> = {
+  blooming: "In full bloom",
+  growing: "Growing well",
+  steady: "Holding steady",
+  thirsty: "Getting thirsty",
+  wilting: "Wilting",
+  new: "Just planted",
+};
+
+function moodLine({ key, change, since }: Mood): string {
+  if (key === "new") return "It starts reacting once there's a month of history to compare with.";
+  if (change === 0) return `Net position is the same as on ${shortDate(since)}.`;
+  return `Net position is ${lkr(Math.abs(change))} ${change > 0 ? "up" : "down"} since ${shortDate(since)}.`;
 }
 
 interface MonthRow {

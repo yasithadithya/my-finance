@@ -22,6 +22,9 @@ const TYPE_LOOK: Record<AccountType, { icon: string; cls: string }> = {
 };
 
 const MORE = [
+  { href: "/goals", label: "Savings goals", icon: ICONS.target, cls: "bg-purple text-white" },
+  { href: "/spending", label: "Spending by category", icon: ICONS.pie, cls: "bg-orange text-white" },
+  { href: "/categories", label: "Categories and budgets", icon: ICONS.tag, cls: "bg-teal text-white" },
   { href: "/debts", label: "Debts and payoff plan", icon: ICONS.trend, cls: "bg-out text-white" },
   { href: "/owed", label: "Money owed to me", icon: ICONS.people, cls: "bg-green text-white" },
   { href: "/pay/items", label: "Fixed payments", icon: ICONS.repeat, cls: "bg-indigo text-white" },

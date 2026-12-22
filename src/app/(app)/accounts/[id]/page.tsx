@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccounts, toPlan } from "@/lib/data";
+import { loadCategories } from "@/lib/categories";
+import { loadGoals, viewGoal } from "@/lib/goals";
 import { billedCount, ensureStatements, hasInterest, leftToPay, totalPayable, unbilled } from "@/lib/statements";
 import { currentMonth, lkr, ordinal, shortDate, todayColombo } from "@/lib/format";
 import type { Reconciliation, Txn } from "@/lib/types";
@@ -12,6 +14,7 @@ import Amount from "@/components/Amount";
 import { StatusChip } from "@/components/Reminders";
 import { PlanForm, ReconcileForm, StatementForm } from "@/components/Forms";
 import PageHeader from "@/components/PageHeader";
+import GoalRow from "@/components/GoalRow";
 import { Icon, ICONS } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +37,7 @@ export default async function AccountPage({
   const ym = currentMonth();
   const isCard = account.type === "credit_card";
 
-  const [txRes, recRes, plRes, statements] = await Promise.all([
+  const [txRes, recRes, plRes, statements, categories, goals] = await Promise.all([
     supabase
       .from("transactions")
       .select("*")
@@ -45,10 +48,13 @@ export default async function AccountPage({
     supabase.from("reconciliations").select("*").eq("account_id", id).order("created_at", { ascending: false }).limit(5),
     isCard ? supabase.from("instalment_plans").select("*").eq("card_account_id", id).order("first_billing_month") : Promise.resolve({ data: [] }),
     isCard ? ensureStatements(supabase, accounts, today) : Promise.resolve([]),
+    loadCategories(supabase),
+    loadGoals(supabase),
   ]);
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const plans = (plRes.data ?? []).map(toPlan);
   const myStatements = statements.filter((s) => s.account_id === id).slice(0, 12);
+  const goal = goals?.find((g) => g.account_id === id);
   const recs = (recRes.data ?? []) as Reconciliation[];
   const held = plans.reduce((s, p) => s + unbilled(p, ym), 0);
 
@@ -96,6 +102,13 @@ export default async function AccountPage({
         <section id="reconcile" className="card p-4">
           <h2 className="mb-3 px-1 text-[1.0625rem] font-semibold">Reconcile with your bank</h2>
           <ReconcileForm account={account} />
+        </section>
+      )}
+
+      {goal && (
+        <section>
+          <div className="section-head"><h2>Savings goal</h2></div>
+          <ul className="ledger"><GoalRow g={viewGoal(goal, account, today)} /></ul>
         </section>
       )}
 
@@ -158,7 +171,7 @@ export default async function AccountPage({
           </div>
           {(sp.plan === "new" || editingPlan) && (
             <div className="card mb-2 p-4">
-              <PlanForm key={editingPlan?.id ?? "new"} cardId={id} initial={editingPlan} thisMonth={ym} />
+              <PlanForm key={editingPlan?.id ?? "new"} cardId={id} initial={editingPlan} thisMonth={ym} categories={categories} />
             </div>
           )}
           {plans.length === 0 ? (
@@ -209,7 +222,7 @@ export default async function AccountPage({
           <p className="card p-5 text-[0.9375rem] text-muted">No transactions yet.</p>
         ) : (
           <ul className="ledger">
-            {(txRes.data as Txn[]).map((t) => <TxnRow key={t.id} t={t} byId={byId} />)}
+            {(txRes.data as Txn[]).map((t) => <TxnRow key={t.id} t={t} byId={byId} categories={categories} />)}
           </ul>
         )}
       </section>

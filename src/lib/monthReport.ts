@@ -45,14 +45,15 @@ export interface MonthReport {
 
 const PAGE = 1000; // Supabase returns at most this many rows per request
 
-/** Every transaction dated on or after `start`, oldest first. */
-async function loadTxnsFrom(supabase: DB, start: string): Promise<Txn[]> {
+/** Every transaction dated on or after `start` (and before `end`, if given), oldest first. */
+export async function loadTxnsFrom(supabase: DB, start: string, end = "9999-12-31"): Promise<Txn[]> {
   const out: Txn[] = [];
   for (let at = 0; ; at += PAGE) {
     const { data, error } = await supabase
       .from("transactions")
       .select("*")
       .gte("date", start)
+      .lt("date", end)
       .order("date")
       .order("created_at")
       .order("id")

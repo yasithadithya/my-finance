@@ -10,8 +10,9 @@ Stack: Next.js 15 (App Router, TypeScript, Tailwind) and Supabase (Postgres + Au
 - **Phase 2 (done)**: card statements on the billing day, due-date tracking, instalment billing, the **Pay** tab ("Pay this month" checklist with the D tick), reminder banners on Home.
 - **Phase 3 (done)**: Debts page with a payoff planner, money owed to me, reconcile.
 - **Phase 4 (done)**: push notifications (a daily reminder job).
+- **V3 (done)**: spending categories with monthly budgets, savings goals, and a plant on Home that tints the whole app.
 
-The schema is in `supabase/migrations/0001_schema.sql`, plus `0002_push.sql` for push notifications `0003_instalments.sql` for converting purchases to instalments, and `0004_instalment_marks.sql` for marking instalments paid (run each once in the SQL Editor).
+The schema is in `supabase/migrations/0001_schema.sql`, plus `0002_push.sql` for push notifications `0003_instalments.sql` for converting purchases to instalments, `0004_instalment_marks.sql` for marking instalments paid, and `0005_v3.sql` for categories, budgets and goals (run each once in the SQL Editor). Until 0005 is run, the app works as before with the V3 features hidden.
 
 ## Setup (about 15 minutes)
 
@@ -64,6 +65,11 @@ The seed sets the cards from your available credit on 2 Nov (BOC owes 7,737.34, 
 - **Marking an instalment paid**: Pay tab → **Instalments** → tap **D** on the row. Pick the bank account to record the payment into the card (it also counts toward that card's bill), or **Just tick** if you paid it as part of the full card bill. Paying the whole card bill marks its instalments paid automatically. Tap the filled **D** to undo.
 - **Home**: the top figure is the total in your bank accounts, with cash and savings, card and loan debt, and net position below it. **Month by month** compares money in, out and left with earlier months.
 - **Export to Excel**: History → pick a month → the download button at the top (or **Excel** on Home for this month). The file has a summary, account balances, transactions, payments and money owed to you. It always covers every account, even when History is filtered.
+- **Categories**: tap a chip when you add an expense (tap it again to clear). **Accounts → Categories and budgets** adds, renames, recolours or hides them. Give a fixed payment a category once and every tick from then on gets it.
+- **Spending** (Home → Spending): the month by category, next to the month before. Tap a row to see its payments in History. An instalment purchase counts only that month's instalment.
+- **Budgets**: set a monthly limit on a category. Home shows a banner from 80% of the limit and again once you're over.
+- **Savings goals** (Accounts → Savings goals): pick an account and a target. The account's whole balance is the progress, so use one that holds only that money. With a target date it shows how much to save each month. "Behind" means the balance is below a straight line from where the account stood when the goal began to the target on its date.
+- **The plant**: compares your net position with the same day last month, sized against a month's money (income or spending, whichever is higher). Up 20% or more blooms, up 5% grows, within 5% is steady, down 5% is thirsty, down 20% wilts. The colours of the whole app follow it. The thresholds are in `moodFor` in `src/lib/mood.ts`.
 - **Debts**: set an interest rate on each card or loan (Edit account), then enter a monthly budget in the payoff planner.
 - **Owed to me**: tap an item → **Record money received**. Partly paid and paid are set for you.
 
