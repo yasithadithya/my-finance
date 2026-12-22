@@ -13,10 +13,10 @@ export default async function NewGoalPage() {
   const supabase = await createClient();
   const [accounts, goals] = await Promise.all([loadAccounts(supabase), loadGoals(supabase)]);
   const taken = new Set(goals?.map((g) => g.account_id));
-  const free = accounts.filter((a) => !isDebtType(a.type) && !taken.has(a.id)).map(({ id, name }) => ({ id, name }));
+  const free = accounts.filter((a) => !isDebtType(a.type) && !taken.has(a.id)).map(({ id, name, type }) => ({ id, name, type }));
   return (
     <div className="page-in space-y-5">
-      <PageHeader title="New goal" back={{ href: "/goals", label: "Savings goals" }} />
+      <PageHeader title="New goal" back={{ href: "/goals", label: "Goals" }} />
       {goals ? <GoalForm accounts={free} tomorrow={addDays(todayColombo(), 1)} /> : <NeedsMigration />}
     </div>
   );

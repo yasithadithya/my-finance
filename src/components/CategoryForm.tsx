@@ -52,9 +52,9 @@ export default function CategoryForm({ initial, nextOrder = 0 }: { initial?: Cat
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-[2fr_1fr] items-end gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="label" htmlFor="budget">Monthly budget (optional)</label>
+          <label className="label" htmlFor="budget">Monthly budget</label>
           <AmountInput id="budget" name="budget" defaultValue={initial?.budget ?? ""} />
         </div>
         <div>
@@ -62,13 +62,8 @@ export default function CategoryForm({ initial, nextOrder = 0 }: { initial?: Cat
           <input id="sort_order" name="sort_order" inputMode="numeric" defaultValue={typed?.sort_order ?? initial?.sort_order ?? nextOrder} className="field num" />
         </div>
       </div>
-      <p className="hint">Home warns you from 80% of the budget. It starts again each month.</p>
-
       <label className="switch-row">
-        <span>
-          <span className="block text-[0.9375rem] font-medium">Offer when adding</span>
-          <span className="block text-[0.8125rem] text-muted">Turn off to hide it. Past payments keep it.</span>
-        </span>
+        <span className="text-[0.9375rem] font-medium">Show when adding</span>
         <input type="checkbox" name="shown" key={typed?.shown ?? "off"} defaultChecked={typed ? typed.shown === "on" : !initial?.hidden} className="switch" />
       </label>
       <CommitButton title={initial ? "Save" : "Add category"} successTitle="Saved" error={state?.error} />

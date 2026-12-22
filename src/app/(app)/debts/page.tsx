@@ -37,41 +37,38 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
     <div className="page-in space-y-6">
       <PageHeader title="Debts" back={{ href: "/", label: "Home" }}>
         <p className="mt-2 text-[2.5rem] text-out"><Amount value={-totalOwed} track="debt-total" /></p>
-        {totalHeld > 0 && <p className="num mt-1 text-[0.8125rem] text-muted">{lkr(totalHeld)} of it is instalments, billed month by month</p>}
+        {totalHeld > 0 && <p className="num mt-1 text-[0.8125rem] text-muted">{lkr(totalHeld)} in instalments</p>}
       </PageHeader>
 
       {debtAccounts.length === 0 ? (
-        <p className="card p-5 text-[0.9375rem]">No debts. Nice.</p>
+        <p className="card p-5 text-[0.9375rem]">No debts</p>
       ) : (
         <ul className="ledger">
-          {debtAccounts.map((a) => {
-            const d = debts.find((x) => x.id === a.id)!;
-            return (
+          {debtAccounts.map((a) => (
               <li key={a.id}>
                 <Link href={`/accounts/${a.id}`} className="flex items-center justify-between gap-3 px-4 py-3">
                   <span className="min-w-0">
                     <span className="block truncate text-[0.9375rem] font-medium">{a.name}</span>
-                    <span className="block text-[0.8125rem] text-muted">
-                      {a.interest_rate ? `${a.interest_rate}% a year` : "No interest rate set"}
-                      {d.balance < -a.balance! - 0.005 && ` · ${lkr(d.balance)} outside instalments`}
-                    </span>
+                    {a.interest_rate ? <span className="block text-[0.8125rem] text-muted">{a.interest_rate}%</span> : null}
                   </span>
                   <span className="num shrink-0 text-[0.9375rem] font-semibold text-out">{lkr(a.balance)}</span>
                 </Link>
               </li>
-            );
-          })}
+            ))}
         </ul>
       )}
 
       {plans.length > 0 && (
         <section>
-          <div className="section-head"><h2>Instalments running</h2></div>
+          <div className="section-head"><h2>Instalments</h2></div>
           <ul className="ledger text-sm">
             {plans.map((p) => (
-              <li key={p.id} className="num flex justify-between gap-3 px-4 py-3.5">
-                <span>{p.name} · {billedCount(p, ym)}/{p.months}</span>
-                <span>{lkr(p.monthly_amount)}/mo · {lkr(leftToPay(p, ym))} left</span>
+              <li key={p.id} className="num flex items-center justify-between gap-3 px-4 py-3">
+                <span className="min-w-0">
+                  <span className="block truncate text-[0.9375rem] font-medium">{p.name}</span>
+                  <span className="block text-[0.8125rem] text-muted">{billedCount(p, ym)}/{p.months} · {lkr(p.monthly_amount)}</span>
+                </span>
+                <span className="shrink-0 text-[0.9375rem] font-semibold">{lkr(leftToPay(p, ym))}</span>
               </li>
             ))}
           </ul>
@@ -83,7 +80,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           <h2 className="mb-3 text-[1.0625rem] font-semibold">Payoff planner</h2>
           <form className="space-y-3">
             <div>
-              <label className="label" htmlFor="budget">I can put this toward debt each month</label>
+              <label className="label" htmlFor="budget">Monthly budget</label>
               <AmountInput id="budget" name="budget" defaultValue={sp.budget ?? ""} placeholder="e.g. 25000" required />
             </div>
             <GlassSegments
@@ -106,9 +103,9 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
                   <strong>{monthLabel(plan.debtFree!)}</strong>.
                 </p>
               ) : (
-                <p className="text-out">That budget doesn&apos;t clear the debt. Interest or instalments grow faster than you pay. Try a bigger amount.</p>
+                <p className="text-out">Not enough to clear the debt. Try a bigger amount.</p>
               )}
-              <p className="num text-sm text-muted">Interest along the way: {lkr(plan.totalInterest)}</p>
+              <p className="num text-sm text-muted">Interest {lkr(plan.totalInterest)}</p>
               <ul className="divide-y divide-line text-sm">
                 {plan.cleared.map((c) => (
                   <li key={c.id} className="num flex justify-between py-2">
@@ -119,7 +116,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
               </ul>
               {plan.firstMonth.length > 0 && (
                 <div>
-                  <p className="mb-1 text-xs font-medium text-muted">Next month, pay</p>
+                  <p className="mb-1 text-xs font-medium text-muted">Next month</p>
                   <ul className="num space-y-1 text-sm">
                     {plan.firstMonth.map((f) => (
                       <li key={f.name} className="flex justify-between">
@@ -131,7 +128,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
                 </div>
               )}
               {debts.some((d) => !d.rate && d.balance > 0) && (
-                <p className="text-xs text-muted">Debts without an interest rate are treated as 0%. Set rates on the account (Edit account).</p>
+                <p className="text-xs text-muted">No rate set counts as 0%</p>
               )}
             </div>
           )}

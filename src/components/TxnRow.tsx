@@ -20,15 +20,15 @@ export default function TxnRow({ t, byId, categories, showDate = false }: { t: T
 
   let sub: string, value: string, tone: string;
   if (t.kind === "income") {
-    sub = `Into ${to}`; value = "+" + lkr(amount); tone = "text-in";
+    sub = to!; value = "+" + lkr(amount); tone = "text-in";
   } else if (t.kind === "transfer") {
     sub = `${from} → ${to}`; value = lkr(amount); tone = "text-muted";
   } else if (t.kind === "adjustment") {
-    sub = `Balance adjusted on ${from ?? to}`; value = (to ? "+" : "−") + lkr(amount); tone = "text-muted";
+    sub = (from ?? to)!; value = (to ? "+" : "−") + lkr(amount); tone = "text-muted";
   } else {
-    sub = cat ? `${cat.name} · ${from}` : from ?? ""; value = "−" + lkr(amount); tone = "";
+    sub = from ?? ""; value = "−" + lkr(amount); tone = "";
   }
-  const title = t.note || (t.kind === "transfer" ? "Transfer" : t.kind === "income" ? "Income" : t.kind === "adjustment" ? "Adjustment" : "Expense");
+  const title = t.note || (t.kind === "transfer" ? "Transfer" : t.kind === "income" ? "Income" : t.kind === "adjustment" ? "Adjustment" : cat?.name ?? "Expense");
   if (showDate) sub = `${shortDate(t.date)} · ${sub}`;
   const g = GLYPH[t.kind as keyof typeof GLYPH] ?? GLYPH.expense;
 

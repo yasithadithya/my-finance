@@ -32,7 +32,7 @@ export default async function OwedItemPage({
   const r = all.find((x) => x.id === id);
   if (!r) notFound();
   const byId = new Map(accounts.map((a) => [a.id, a]));
-  const into = accounts.filter((a) => !a.archived && !isDebtType(a.type)).map(({ id, name }) => ({ id, name }));
+  const into = accounts.filter((a) => !a.archived && !isDebtType(a.type)).map(({ id, name, type }) => ({ id, name, type }));
 
   return (
     <div className="page-in space-y-6">
@@ -40,13 +40,13 @@ export default async function OwedItemPage({
         {r.description && <p className="mt-1 text-[0.9375rem] text-muted">{r.description}</p>}
         <p className="mt-2 text-[2.5rem] text-in"><Amount value={r.outstanding} /></p>
         <p className="num mt-1 text-[0.8125rem] text-muted">
-          {RECEIVABLE_STATUS_LABEL[r.shown_status]} · {lkr(r.received)} received of {lkr(r.amount)}
+          {r.received > 0 ? `${lkr(r.received)} of ${lkr(r.amount)} received` : RECEIVABLE_STATUS_LABEL[r.shown_status]}
         </p>
       </PageHeader>
 
       {r.outstanding > 0 && into.length > 0 && (
         <section className="card p-4">
-          <h2 className="mb-3 text-[1.0625rem] font-semibold">Got paid?</h2>
+          <h2 className="mb-3 text-[1.0625rem] font-semibold">Record payment</h2>
           <ReceiveForm id={r.id} outstanding={r.outstanding} accounts={into} today={todayColombo()} />
         </section>
       )}
@@ -71,7 +71,6 @@ export default async function OwedItemPage({
       <form action={deleteReceivable}>
         <input type="hidden" name="id" value={r.id} />
         <HoldToConfirm title="Hold to delete" committedTitle="Deleted" />
-        <p className="mt-1.5 text-center text-xs text-muted">Money already received stays in your history.</p>
       </form>
     </div>
   );

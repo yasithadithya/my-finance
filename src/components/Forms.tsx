@@ -9,12 +9,14 @@ import {
   saveRecurringItem,
   saveStatement,
 } from "@/app/actions";
+import Select from "@/components/Select";
+import { accountOptions } from "@/lib/accountLook";
 import AmountInput from "@/components/AmountInput";
 import { CategorySelect } from "@/components/CategoryPicker";
 import type { Account, Category, InstalmentPlan, RecurringItem, Receivable, Statement } from "@/lib/types";
 import CommitButton from "@/components/CommitButton";
 
-type Opt = Pick<Account, "id" | "name">;
+type Opt = Pick<Account, "id" | "name" | "type">;
 
 
 // ------------------------------------------------------------------ fixed payment
@@ -34,24 +36,25 @@ export function RecurringForm({ initial, accounts, categories }: { initial?: Rec
           <AmountInput id="amount" name="amount" defaultValue={initial?.amount ?? ""} required />
         </div>
         <div>
-          <label className="label" htmlFor="due_day">Due day (optional)</label>
+          <label className="label" htmlFor="due_day">Due day</label>
           <input id="due_day" name="due_day" inputMode="numeric" defaultValue={initial?.due_day ?? ""} placeholder="1–31" className="field num" />
         </div>
       </div>
       <div>
-        <label className="label" htmlFor="pay_from">Usually paid with</label>
-        <select id="pay_from" name="pay_from_account_id" className="field" defaultValue={initial?.pay_from_account_id ?? ""}>
-          <option value="">Ask each time</option>
-          {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-        </select>
-        <p className="hint mt-1.5">With an account set, ticking it on the Pay tab records the payment in one tap.</p>
+        <label className="label" htmlFor="pay_from">Paid with</label>
+        <Select
+          id="pay_from"
+          name="pay_from_account_id"
+          options={[{ value: "", label: "Ask each time" }, ...accountOptions(accounts)]}
+          defaultValue={initial?.pay_from_account_id ?? ""}
+        />
       </div>
       {categories && (
-        <CategorySelect categories={categories} initial={initial?.category_id} hint="Payments you tick from now on get this category." />
+        <CategorySelect categories={categories} initial={initial?.category_id} />
       )}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="label" htmlFor="end_month">Last month (optional)</label>
+          <label className="label" htmlFor="end_month">Last month</label>
           <input id="end_month" name="end_month" type="month" defaultValue={initial?.end_month?.slice(0, 7) ?? ""} className="field" />
         </div>
         <div>
@@ -60,13 +63,10 @@ export function RecurringForm({ initial, accounts, categories }: { initial?: Rec
         </div>
       </div>
       <label className="switch-row">
-        <span>
-          <span className="block text-[0.9375rem] font-medium">Active</span>
-          <span className="block text-[0.8125rem] text-muted">Show it on the Pay checklist each month</span>
-        </span>
+        <span className="text-[0.9375rem] font-medium">Active</span>
         <input type="checkbox" name="active" defaultChecked={initial ? initial.active : true} className="switch" />
       </label>
-      <CommitButton title={initial ? "Save" : "Add fixed payment"} successTitle="Saved" error={state?.error} />
+      <CommitButton title={initial ? "Save" : "Add"} successTitle="Saved" error={state?.error} />
     </form>
   );
 }
@@ -102,7 +102,7 @@ export function PlanForm({
   let each = monthly.trim() ? toNum(monthly) : NaN;
   if (!monthly.trim() && p > 0 && n > 0) each = r > 0 ? (p * (r / 1200)) / (1 - Math.pow(1 + r / 1200, -n)) : p / n;
   const preview = p > 0 && n > 0 && each > 0
-    ? `${n} × Rs ${nf.format(each)}${r > 0 ? ` · Rs ${nf.format(Math.max(0, each * n - p))} interest` : " · no interest"}`
+    ? `${n} × Rs ${nf.format(each)}${r > 0 ? ` · Rs ${nf.format(Math.max(0, each * n - p))} interest` : ""}`
     : null;
 
   return (
@@ -111,7 +111,7 @@ export function PlanForm({
       {initial && <input type="hidden" name="id" value={initial.id} />}
       {purchase && <input type="hidden" name="purchase_txn_id" value={purchase.id} />}
       <div>
-        <label className="label" htmlFor="plan_name">What you bought</label>
+        <label className="label" htmlFor="plan_name">Name</label>
         <input id="plan_name" name="name" defaultValue={initial?.name ?? purchase?.name} placeholder="e.g. Galaxy Buds" className="field" required />
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -124,7 +124,7 @@ export function PlanForm({
           <input id="months" name="months" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} placeholder="e.g. 6" className="field num" required />
         </div>
         <div>
-          <label className="label" htmlFor="interest_rate">Interest (% a year)</label>
+          <label className="label" htmlFor="interest_rate">Interest %</label>
           <input id="interest_rate" name="interest_rate" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} className="field num" />
         </div>
         <div>
@@ -132,16 +132,13 @@ export function PlanForm({
           <AmountInput id="monthly_amount" name="monthly_amount" value={monthly} onValueChange={setMonthly} placeholder="auto" />
         </div>
       </div>
-      <p className="hint">
-        0% for interest-free plans. Leave Monthly empty to work it out, or enter the amount your bank quoted.
-      </p>
       <div>
-        <label className="label" htmlFor="first_billing_month">First billed on the statement of</label>
+        <label className="label" htmlFor="first_billing_month">First statement</label>
         <input id="first_billing_month" name="first_billing_month" type="month" defaultValue={initial?.first_billing_month.slice(0, 7) ?? purchase?.firstMonth ?? thisMonth} className="field" required />
       </div>
       {categories && !purchase && !initial?.purchase_txn_id && <CategorySelect categories={categories} initial={initial?.category_id} />}
       {preview && <p className="num rounded-xl bg-fill px-4 py-3 text-sm font-medium">{preview}</p>}
-      <CommitButton title={initial ? "Save plan" : purchase ? "Convert to instalments" : "Add plan"} successTitle="Saved" error={state?.error} />
+      <CommitButton title={initial ? "Save" : purchase ? "Convert" : "Add plan"} successTitle="Saved" error={state?.error} />
     </form>
   );
 }
@@ -156,20 +153,19 @@ export function StatementForm({ cardId, initial, today }: { cardId: string; init
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="label" htmlFor="statement_date">Statement date</label>
+          <label className="label" htmlFor="statement_date">Statement</label>
           <input id="statement_date" name="statement_date" type="date" defaultValue={initial?.statement_date ?? today} className="field" required readOnly={!!initial} />
         </div>
         <div>
-          <label className="label" htmlFor="due_date">Due date</label>
+          <label className="label" htmlFor="due_date">Due</label>
           <input id="due_date" name="due_date" type="date" defaultValue={initial?.due_date ?? ""} className="field" required />
         </div>
       </div>
       <div>
-        <label className="label" htmlFor="statement_balance">Amount due</label>
+        <label className="label" htmlFor="statement_balance">{initial ? "Amount" : "Left to pay"}</label>
         <AmountInput id="statement_balance" name="statement_balance" defaultValue={initial?.statement_balance ?? ""} required />
-        {!initial && <p className="hint mt-1.5">For a statement from before you started the app, enter what&apos;s still left to pay.</p>}
       </div>
-      <CommitButton title="Save statement" successTitle="Saved" error={state?.error} />
+      <CommitButton title="Save" successTitle="Saved" error={state?.error} />
     </form>
   );
 }
@@ -198,17 +194,18 @@ export function ReceivableForm({ initial }: { initial?: Receivable }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="status">Status</label>
-          <select id="status" name="status" className="field" defaultValue={initial?.status === "quoted" ? "quoted" : "waiting"}>
-            <option value="waiting">Waiting</option>
-            <option value="quoted">Quoted (not confirmed)</option>
-          </select>
+          <Select
+            id="status"
+            name="status"
+            options={[{ value: "waiting", label: "Waiting" }, { value: "quoted", label: "Quoted" }]}
+            defaultValue={initial?.status === "quoted" ? "quoted" : "waiting"}
+          />
         </div>
         <div>
-          <label className="label" htmlFor="expected_date">Expected by</label>
+          <label className="label" htmlFor="expected_date">Expected</label>
           <input id="expected_date" name="expected_date" type="date" defaultValue={initial?.expected_date ?? ""} className="field" />
         </div>
       </div>
-      <p className="hint">Partly paid and paid are set for you when you record money received.</p>
       <CommitButton title={initial ? "Save" : "Add"} successTitle="Saved" error={state?.error} />
     </form>
   );
@@ -221,9 +218,7 @@ export function ReceiveForm({ id, outstanding, accounts, today }: { id: string; 
       <input type="hidden" name="receivable_id" value={id} />
       <div>
         <label className="label" htmlFor="to">Into</label>
-        <select id="to" name="to_account_id" className="field" defaultValue={accounts[0]?.id ?? ""} required>
-          {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-        </select>
+        <Select id="to" name="to_account_id" options={accountOptions(accounts)} defaultValue={accounts[0]?.id ?? ""} placeholder="Choose account" required />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -235,7 +230,7 @@ export function ReceiveForm({ id, outstanding, accounts, today }: { id: string; 
           <input id="recv_date" name="date" type="date" defaultValue={today} className="field" required />
         </div>
       </div>
-      <CommitButton title="Record money received" successTitle="Recorded" error={state?.error} />
+      <CommitButton title="Record" successTitle="Recorded" error={state?.error} />
     </form>
   );
 }
@@ -251,17 +246,16 @@ export function ReconcileForm({ account }: { account: Account }) {
       <input type="hidden" name="account_id" value={account.id} />
       {isCard && account.credit_limit ? (
         <div>
-          <label className="label" htmlFor="available_credit">Available credit your bank app shows</label>
+          <label className="label" htmlFor="available_credit">Available credit in your bank app</label>
           <AmountInput id="available_credit" name="available_credit" required />
         </div>
       ) : (
         <div>
-          <label className="label" htmlFor="actual_balance">Balance your bank shows</label>
+          <label className="label" htmlFor="actual_balance">Balance in your bank app</label>
           <AmountInput allowNegative id="actual_balance" name="actual_balance" required />
-          {isDebt && <p className="hint mt-1.5">Money you owe is negative, e.g. −25000.</p>}
+          {isDebt && <p className="hint mt-1.5">Negative if you owe.</p>}
         </div>
       )}
-      <p className="hint">Any difference is added as an adjustment dated today, so the app matches your bank.</p>
       <CommitButton title="Reconcile" successTitle="Balanced" error={state?.error} />
     </form>
   );

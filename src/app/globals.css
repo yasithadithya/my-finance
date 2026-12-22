@@ -255,7 +255,7 @@ body {
 /* A 56pt liquid glass block, radius 18, padding 16. A 2pt ink ring sits 3pt in from the edge while focused. */
 .field {
   width: 100%; min-height: 56px; border: 0; border-radius: 18px; padding: 8px 16px;
-  color: var(--sp-ink); font-size: 17px; font-weight: 400;
+  color: var(--sp-ink); font-size: 17px; line-height: 1.35; font-weight: 400;
   background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--sp-material);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px var(--sp-rim), inset 0 0 0 1px rgb(127 127 127 / 0.08), var(--sp-shadow);
   backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
@@ -267,32 +267,53 @@ body {
 .field::placeholder { color: color-mix(in srgb, #5c5a56 70%, transparent); }
 .field[readonly] { color: #5c5a56; }
 @media (prefers-reduced-transparency: reduce) { .field { background: var(--sp-solid); backdrop-filter: none; -webkit-backdrop-filter: none; } }
-/* Pop-up and date fields: the value sits under its caption, with up/down chevrons on the end. */
-select.field {
-  appearance: none; padding-right: 2.5rem;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c5a56' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center,
-    linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--sp-material);
+/* Dates: the whole field opens the picker, so its icon isn't needed and the full date fits in half a row. */
+.field:is([type="date"], [type="month"]) { position: relative; appearance: none; -webkit-appearance: none; min-width: 0; }
+.field::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.field::-webkit-date-and-time-value { text-align: left; }
+.field::-webkit-datetime-edit { padding: 0; letter-spacing: -0.045em; }
+/* Dropdown (Select.tsx): a field whose value sits under its caption, with up/down chevrons on the end. */
+.field.select { display: flex; align-items: center; gap: 0.6rem; text-align: left; cursor: pointer; }
+.select-value { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0; line-height: 1.35; }
+.field.select[aria-invalid="true"] { outline-color: var(--out); }
+.select-backdrop { position: fixed; inset: 0; z-index: 39; }
+.select-list {
+  position: fixed; z-index: 40; overflow-y: auto; overscroll-behavior: contain; padding: 0.35rem;
+  border-radius: 1.125rem; background: var(--surface); color: var(--text);
+  box-shadow: 0 0 0 0.5px var(--line), 0 16px 40px -8px rgb(0 0 0 / 0.38);
+  animation: select-in 0.16s ease-out;
 }
+@keyframes select-in { from { opacity: 0; scale: 1 0.94; } }
+.select-group { padding: 0.55rem 0.75rem 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.select-option {
+  display: flex; align-items: center; gap: 0.7rem; min-height: 46px; padding: 0.4rem 0.75rem; border-radius: 0.8rem;
+  font-size: 1rem; line-height: 1.25; cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.select-option.is-active { background: var(--fill); }
+.select-option[aria-selected="true"] { font-weight: 600; }
+.select-icon { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; }
+@media (prefers-color-scheme: dark) { .select-list { background: var(--surface-2); } }
+@media (prefers-reduced-motion: reduce) { .select-list { animation: none; } }
 /* The floating label: a field right after its <label class="label"> takes the label inside, resting as the
    placeholder (body size, centred) and gliding up into a caption on focus or once filled. */
-:where(div):has(> .label + .field) { position: relative; }
-:where(div):has(> .label + .field) > .label {
-  position: absolute; z-index: 1; left: 16px; right: 16px; top: 8px; margin: 0; padding: 0;
+:where(div):has(> .label + .field, > .label + .is-compact) { position: relative; }
+:where(div):has(> .label + .field, > .label + .is-compact) > .label {
+  position: absolute; z-index: 1; left: 16px; top: 8px; margin: 0; padding: 0;
+  width: calc((100% - 32px) / 0.706); /* the full width of the field once scaled down */
   font-size: 17px; line-height: 1.2; font-weight: 400; letter-spacing: 0; text-transform: none; color: #5c5a56;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
   transform-origin: left top; scale: 0.706;
   transition: scale var(--sp-responsive-ms) var(--sp-responsive), translate var(--sp-responsive-ms) var(--sp-responsive);
 }
-@media (prefers-color-scheme: dark) { :where(div):has(> .label + .field) > .label, .field[readonly] { color: #a6a49f; } }
+@media (prefers-color-scheme: dark) { :where(div):has(> .label + .field, > .label + .is-compact) > .label, .field[readonly] { color: #a6a49f; } }
 :where(div):has(> .label + .field) > .field { padding-top: 25px; padding-bottom: 7px; }
 /* Resting: empty and not focused, the label is the placeholder. */
-:where(div):has(> .label + .field:placeholder-shown:not(:focus)) > .label { scale: 1; translate: 0 9px; }
+:where(div):has(> .label + .field:placeholder-shown:not(:focus)) > .label { scale: 1; translate: 0 9px; width: calc(100% - 32px); }
 :where(div):has(> .label + .field:not(:focus)) > .field::placeholder { color: transparent; }
 /* Form section caption (used above amount fields and groups), and help text. */
 .label {
   display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #5c5a56;
-  margin-bottom: 10px; padding-inline: 4px;
+  margin-bottom: 10px;
 }
 @media (prefers-color-scheme: dark) { .label { color: #a6a49f; } }
 .hint { font-size: 0.8125rem; color: var(--muted); line-height: 1.4; }
@@ -484,17 +505,18 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* ---------- AmountField (SwiftPieces, ported) ---------- */
 .amount-field { position: relative; min-width: 0; }
-.amount-caption {
-  display: block; text-align: center; margin-bottom: 8px;
-  font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #5c5a56;
-  transition: color var(--sp-responsive-ms) var(--sp-responsive);
-}
-.amount-field.is-hero.is-focused .amount-caption { color: var(--text); }
-@media (prefers-color-scheme: dark) { .amount-caption { color: #a6a49f; } }
 .amount-box { position: relative; display: flex; min-width: 0; }
 .is-hero .amount-box { justify-content: center; padding: 4px 0; }
-/* Compact: a 56pt liquid glass block, radius 18, with a 2pt ring 3pt in while focused. */
-.amount-field.is-compact { border-radius: 18px; min-height: 56px; display: flex; align-items: center; padding: 8px 18px; }
+/* Compact: the same 56pt block as .field, so an amount lines up with the field beside it. Its label sits inside too. */
+.amount-field.is-compact { border-radius: 18px; min-height: 56px; display: flex; }
+.is-compact .amount-box { flex: 1; align-items: center; padding: 8px 16px; }
+.is-compact .amount-figure { font-size: 17px; }
+.is-compact .amount-symbol { font-size: 0.8em; }
+.is-compact .amount-caret { height: 20px; }
+:where(div):has(> .label + .is-compact) > .is-compact .amount-box { padding-top: 25px; padding-bottom: 7px; }
+.card .amount-field.is-compact, .panel .amount-field.is-compact, .ledger .amount-field.is-compact {
+  background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--fill); box-shadow: inset 0 0 0 0.5px var(--sp-rim);
+}
 .amount-field.is-compact::before {
   content: ""; position: absolute; inset: 3px; border-radius: 15px; pointer-events: none;
   box-shadow: inset 0 0 0 2px var(--text); opacity: 0; transition: opacity var(--sp-responsive-ms) var(--sp-responsive);
@@ -955,6 +977,37 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* ---------- Plant ---------- */
 .plant { all: unset; flex: none; width: 3.5rem; cursor: pointer; border-radius: 1.5rem; -webkit-tap-highlight-color: transparent; }
+/* ---------- Home hero ---------- */
+/* Runs edge to edge and up under the status bar. The plant stands on the near hill. */
+.hero {
+  --sky: #cfe6fb; --sun: #ffd76a; --hill: #a5cfae;
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start;
+  height: calc(19rem + env(safe-area-inset-top));
+  margin: calc(-1 * env(safe-area-inset-top)) -1rem 0;
+  padding: calc(1.5rem + env(safe-area-inset-top)) 1rem 1.25rem;
+  border-radius: 0 0 2rem 2rem;
+  background: linear-gradient(var(--sky), color-mix(in srgb, var(--sky) 35%, var(--bg)));
+}
+.hero .tonal-pill { margin-top: auto; }
+.hero .plant { position: absolute; right: 1.5rem; bottom: 1.9rem; width: 8.25rem; }
+.hero .text-muted { color: color-mix(in srgb, var(--text) 62%, transparent); }
+.hero-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.hero-sun { fill: var(--sun); }
+.hero-hill { fill: var(--hill); }
+.hero-cloud { fill: rgb(255 255 255 / 0.6); }
+.hero[data-sky="blooming"] { --sky: #ffe0c9; --sun: #ffb86b; --hill: #9fd3a4; }
+.hero[data-sky="growing"] { --sky: #c9ebe2; --sun: #ffe08a; --hill: #8fcbaa; }
+.hero[data-sky="thirsty"] { --sky: #f8e8b8; --sun: #ffb648; --hill: #d3c07f; }
+.hero[data-sky="wilting"] { --sky: #cfd5e2; --hill: #aab0be; }
+@media (prefers-color-scheme: dark) {
+  .hero { --sky: #12304d; --sun: #e8c768; --hill: #1f4a33; }
+  .hero-cloud { fill: rgb(255 255 255 / 0.1); }
+  .hero[data-sky="blooming"] { --sky: #4a2a1a; --sun: #e89a52; --hill: #24512f; }
+  .hero[data-sky="growing"] { --sky: #0f3f3a; --sun: #e3c565; --hill: #1c5238; }
+  .hero[data-sky="thirsty"] { --sky: #43340f; --sun: #dd9a30; --hill: #594b1d; }
+  .hero[data-sky="wilting"] { --sky: #262c3a; --hill: #353b49; }
+}
+
 .plant:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .plant svg { display: block; width: 100%; height: auto; overflow: visible; }
 .plant-top { transform-box: view-box; transform-origin: 60px 88px; animation: plant-sway 5s ease-in-out infinite alternate; }
@@ -970,16 +1023,20 @@ details > summary::-webkit-details-marker { display: none; }
 }
 
 /* ---------- Categories ---------- */
-.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.cat-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 11px; border-radius: 999px;
-  font-size: 15px; font-weight: 500; background: var(--surface); cursor: pointer;
-  transition: background-color 0.2s, scale var(--sp-elastic-ms) var(--sp-elastic);
+/* The picker: icons in even columns, each with its name under it. */
+.cat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 0; }
+.cat-pick {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; cursor: pointer;
+  font-size: 0.65625rem; letter-spacing: -0.03em; line-height: 1.2; color: var(--muted);
 }
-.cat-chip svg { color: var(--cat); }
-.cat-chip:active { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
-.cat-chip[aria-pressed="true"] { background: var(--cat); color: #fff; font-weight: 600; }
-.cat-chip[aria-pressed="true"] svg { color: inherit; }
+.cat-pick > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-dot {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: var(--surface); color: var(--cat);
+  transition: background-color 0.2s, color 0.2s, scale var(--sp-elastic-ms) var(--sp-elastic);
+}
+.cat-pick:active .cat-dot { scale: 0.92; transition: scale var(--sp-tight-ms) var(--sp-tight); }
+.cat-pick[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.cat-pick[aria-pressed="true"] .cat-dot { background: var(--cat); color: #fff; }
 /* Icon and colour choices in the category form. */
 .look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; background: var(--surface); border-radius: 1.25rem; padding: 12px; }
 .look-icon, .look-color { display: grid; place-items: center; justify-self: center; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; }

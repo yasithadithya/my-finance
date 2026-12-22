@@ -11,8 +11,8 @@ export default async function NewItemPage() {
   const [accounts, categories] = await Promise.all([loadAccounts(supabase), loadCategories(supabase)]);
   return (
     <div className="page-in space-y-5">
-      <PageHeader title="New fixed payment" back={{ href: "/pay/items", label: "Fixed payments" }} />
-      <RecurringForm accounts={accounts.map(({ id, name }) => ({ id, name }))} categories={categories} />
+      <PageHeader title="New payment" back={{ href: "/pay/items", label: "Fixed payments" }} />
+      <RecurringForm accounts={accounts.map(({ id, name, type }) => ({ id, name, type }))} categories={categories} />
     </div>
   );
 }

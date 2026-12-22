@@ -14,11 +14,11 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
   const [accounts, categories] = await Promise.all([loadAccounts(supabase), loadCategories(supabase)]);
   return (
     <div className="page-in space-y-5">
-      <PageHeader title="Add transaction" />
+      <PageHeader title="Add" />
       {saved && (
         <p className="notice bg-in/12 font-medium text-in" role="status">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12 5 5L20 7" /></svg>
-          Saved. Add the next one.
+          Saved
         </p>
       )}
       {accounts.length === 0 ? (

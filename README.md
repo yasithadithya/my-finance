@@ -53,7 +53,7 @@ The seed sets the cards from your available credit on 2 Nov (BOC owes 7,737.34, 
    - `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API → `service_role`. Keep it secret; only the daily job uses it.
    - `CRON_SECRET`: any long random string.
 4. Redeploy. `vercel.json` runs `/api/cron/reminders` every day at 02:30 UTC (8:00 am in Sri Lanka).
-5. On your phone, open the installed app → **Accounts → Reminders on this phone → Turn on**, then tap **Send a test notification**.
+5. On your phone, open the installed app → **Accounts → Bill reminders**, turn it on, then tap **Send a test**.
 
 ## Using it
 
@@ -69,10 +69,10 @@ The seed sets the cards from your available credit on 2 Nov (BOC owes 7,737.34, 
 - **Categories**: tap a chip when you add an expense (tap it again to clear). **Accounts → Categories and budgets** adds, renames, recolours or hides them. Give a fixed payment a category once and every tick from then on gets it.
 - **Spending** (Home → **…** under This cycle, or Accounts): the month by category, next to the month before. Tap a row to see its payments in History. An instalment purchase counts only that month's instalment.
 - **Budgets**: set a monthly limit on a category. Home shows a banner from 80% of the limit and again once you're over.
-- **Savings goals** (Accounts → Savings goals): pick an account and a target. The account's whole balance is the progress, so use one that holds only that money. With a target date it shows how much to save each month. "Behind" means the balance is below a straight line from where the account stood when the goal began to the target on its date.
+- **Savings goals** (Accounts → Goals): pick an account and a target. The account's whole balance is the progress, so use one that holds only that money. With a target date it shows how much to save each month. "Behind" means the balance is below a straight line from where the account stood when the goal began to the target on its date.
 - **The plant**: compares your net position with the same day last month, sized against a month's money (income or spending, whichever is higher). Up 20% or more blooms, up 5% grows, within 5% is steady, down 5% is thirsty, down 20% wilts. It stays short of full bloom while any card is above 80% of its limit or a bill is overdue; See breakdown on Home says which. The colours of the whole app follow it. The thresholds are in `moodFor` in `src/lib/mood.ts`.
 - **Debts**: set an interest rate on each card or loan (Edit account), then enter a monthly budget in the payoff planner.
-- **Owed to me**: tap an item → **Record money received**. Partly paid and paid are set for you.
+- **Owed to me**: tap an item → **Record**. Partly paid and paid are set for you.
 
 ## How the money works
 

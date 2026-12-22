@@ -5,7 +5,9 @@ import { createTxn, updateTxn } from "@/app/actions";
 import AmountInput from "@/components/AmountInput";
 import GlassSegments from "@/components/GlassSegments";
 import CommitButton from "@/components/CommitButton";
+import Select from "@/components/Select";
 import CategoryPicker from "@/components/CategoryPicker";
+import { accountOptions } from "@/lib/accountLook";
 import type { Account, Category, Txn, TxnKind } from "@/lib/types";
 
 type Kind = Exclude<TxnKind, "adjustment">;
@@ -59,14 +61,7 @@ export default function TxnForm({
 
   const remember = () => writeLast({ from, to });
 
-  const options = (
-    <>
-      <option value="" disabled>Choose account</option>
-      {accounts.map((a) => (
-        <option key={a.id} value={a.id}>{a.name}</option>
-      ))}
-    </>
-  );
+  const options = accountOptions(accounts);
 
   return (
     <form action={action} onSubmit={remember} className="space-y-4">
@@ -83,28 +78,21 @@ export default function TxnForm({
         name="amount"
         defaultValue={initial ? Number(initial.amount).toFixed(2) : ""}
         tone={kind === "income" ? "in" : undefined}
-        className="py-4"
+        className="py-3"
         required
       />
 
       {kind !== "income" && (
         <div>
           <label className="label" htmlFor="from">{kind === "transfer" ? "From" : "Paid with"}</label>
-          <select id="from" name="from_account_id" className="field" value={from} onChange={(e) => setFrom(e.target.value)} required>
-            {options}
-          </select>
+          <Select id="from" name="from_account_id" options={options} value={from} onChange={setFrom} placeholder="Choose account" required />
         </div>
       )}
 
       {kind !== "expense" && (
         <div>
           <label className="label" htmlFor="to">{kind === "transfer" ? "To" : "Into"}</label>
-          <select id="to" name="to_account_id" className="field" value={to} onChange={(e) => setTo(e.target.value)} required>
-            {options}
-          </select>
-          {kind === "transfer" && (
-            <p className="hint mt-1.5">Paying a card? From = the bank account, To = the card.</p>
-          )}
+          <Select id="to" name="to_account_id" options={options} value={to} onChange={setTo} placeholder="Choose account" required />
         </div>
       )}
 

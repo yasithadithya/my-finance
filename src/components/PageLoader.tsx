@@ -18,14 +18,7 @@ export default function PageLoader({
           <span className="coin coin-2" />
           <span className="coin coin-3" />
         </div>
-        <p className="text-sm text-muted">
-          {label}
-          <span className="dots" aria-hidden>
-            <span>.</span>
-            <span>.</span>
-            <span>.</span>
-          </span>
-        </p>
+        <p className="sr-only">{label}</p>
       </div>
 
       <div className="skel-wrap space-y-5" aria-hidden>
@@ -65,11 +58,7 @@ function Rows({ n }: { n: number }) {
 function Dashboard() {
   return (
     <>
-      <div className="space-y-3">
-        <Bar className="h-3 w-24" />
-        <Bar className="h-11 w-56" />
-        <Bar className="h-8 w-40 rounded-full" />
-      </div>
+      <Bar className="h-60 w-full rounded-[2rem]" />
       <div className="panel space-y-4">
         <div className="grid grid-cols-3 gap-3">
           {[0, 1, 2].map((i) => (

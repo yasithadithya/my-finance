@@ -145,8 +145,8 @@ export function buildReminders(
     out.push({
       key: `recv-${r.id}`,
       tone: "info",
-      title: `Follow up with ${r.who}`,
-      body: `${money(r.outstanding)}${r.description ? ` for ${r.description}` : ""} was expected ${shortDate(r.expected_date)}.`,
+      title: `${r.who} owes you ${money(r.outstanding)}`,
+      body: `Expected ${shortDate(r.expected_date)}`,
       href: `/owed/${r.id}`,
       push: late % 7 === 0,
     });

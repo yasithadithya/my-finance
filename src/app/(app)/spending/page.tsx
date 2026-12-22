@@ -48,13 +48,12 @@ export default async function SpendingPage({ searchParams }: { searchParams: Pro
       )}
 
       {rows.length === 0 ? (
-        <p className="card p-5 text-[0.9375rem] text-muted">Nothing spent in {monthLabel(ym)} or {last}.</p>
+        <p className="card p-5 text-[0.9375rem] text-muted">Nothing spent</p>
       ) : (
         <ul className="ledger">
           {rows.map((r) => <Row key={r.category?.id ?? "none"} r={r} ym={ym} total={total} last={last} />)}
         </ul>
       )}
-      <p className="hint">Purchases on instalments count each month&apos;s instalment, not the full price. Card and loan payments aren&apos;t spending.</p>
     </div>
   );
 }
@@ -80,14 +79,13 @@ function Row({ r, ym, total, last }: { r: SpendRow; ym: string; total: number; l
           <span className="num mt-1.5 flex flex-wrap justify-between gap-x-3 text-[0.8125rem] text-muted">
             {budget ? (
               <span className={state === "over" ? "text-out" : state === "close" ? "text-warn" : ""}>
-                {state === "over" ? `${lkr(r.spent - budget)} over budget` : `${lkr(budget - r.spent)} left of ${lkr(budget)}`}
+                {state === "over" ? `${lkr(r.spent - budget)} over` : `${lkr(budget - r.spent)} left`}
               </span>
             ) : (
-              <span>{Math.round(pct)}% of spending</span>
+              <span>{Math.round(pct)}%</span>
             )}
-            <span>{last} {lkr(r.before)}</span>
+            <span>{last.slice(0, 3)} {lkr(r.before)}</span>
           </span>
-          {r.instalments > 0 && <span className="num block text-[0.8125rem] text-muted">Includes {lkr(r.instalments)} of instalments</span>}
         </span>
       </Link>
     </li>

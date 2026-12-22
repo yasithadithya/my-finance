@@ -22,7 +22,7 @@ export default async function CategoriesPage() {
         <NeedsMigration />
       ) : categories.length === 0 ? (
         <p className="card p-5 text-[0.9375rem] text-muted">
-          No categories yet. <Link href="/categories/new" className="link">Add one</Link>
+          None yet. <Link href="/categories/new" className="link">Add one</Link>
         </p>
       ) : (
         <ul className="ledger">
@@ -32,10 +32,8 @@ export default async function CategoriesPage() {
                 <span className="avatar text-white" style={{ background: colorOf(c.color) }} aria-hidden>
                   <Icon d={iconPath(c.icon)} size={19} />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[0.9375rem] font-medium">{c.name}{c.hidden && " (hidden)"}</span>
-                  {c.budget && <span className="num block text-[0.8125rem] text-muted">{lkr(c.budget)} a month</span>}
-                </span>
+                <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">{c.name}{c.hidden && " (hidden)"}</span>
+                {c.budget && <span className="num shrink-0 text-[0.9375rem] text-muted">{lkr(c.budget)}</span>}
                 <RowChevron />
               </Link>
             </li>

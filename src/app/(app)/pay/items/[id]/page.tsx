@@ -25,12 +25,11 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
     <div className="page-in space-y-6">
       <div className="space-y-5">
         <PageHeader title={item.name} back={{ href: "/pay/items", label: "Fixed payments" }} />
-        <RecurringForm initial={item} accounts={accounts.map(({ id, name }) => ({ id, name }))} categories={categories} />
+        <RecurringForm initial={item} accounts={accounts.map(({ id, name, type }) => ({ id, name, type }))} categories={categories} />
       </div>
       <form action={deleteRecurringItem}>
         <input type="hidden" name="id" value={item.id} />
-        <HoldToConfirm title="Hold to delete fixed payment" committedTitle="Deleted" />
-        <p className="hint mt-2 text-center">Past payments stay in your history. To stop it, turn off Active instead.</p>
+        <HoldToConfirm title="Hold to delete" committedTitle="Deleted" />
       </form>
     </div>
   );

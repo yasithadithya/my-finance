@@ -46,8 +46,8 @@ export function positionOf(accounts: Account[], plans: InstalmentPlan[], fixedLe
     const interest = booked ? 0 : sum(mine.map((p) => interestThisMonth(p, ym)));
     const now = round2(owed - later + interest);
     if (now) counted.push({ key: card.id, label: card.name, value: -now });
-    if (later) notCounted.push({ key: `${card.id}-later`, label: `${card.name}, later instalments`, value: -later });
-    if (interest) notCounted.push({ key: `${card.id}-interest`, label: `${card.name}, interest not charged yet`, value: interest });
+    if (later) notCounted.push({ key: `${card.id}-later`, label: `${card.name}, later`, value: -later });
+    if (interest) notCounted.push({ key: `${card.id}-interest`, label: `${card.name}, interest`, value: interest });
   }
   for (const loan of accounts.filter((a) => a.type === "loan" && a.balance! < 0)) {
     notCounted.push({ key: loan.id, label: loan.name, value: loan.balance! });
