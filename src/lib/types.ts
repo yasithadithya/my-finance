@@ -30,6 +30,8 @@ export interface Txn {
   recurring_item_id?: string | null;
   instalment_plan_id?: string | null;
   receivable_id?: string | null;
+  /** What an expense was for. Missing until migration 0005 is run. */
+  category_id?: string | null;
   created_at: string;
 }
 
@@ -42,6 +44,28 @@ export interface RecurringItem {
   active: boolean;
   end_month: string | null;
   sort_order: number;
+  category_id?: string | null;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  /** Limit for each month, or null for no budget. */
+  budget: number | null;
+  hidden: boolean;
+  sort_order: number;
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  account_id: string;
+  target_amount: number;
+  target_date: string | null;
+  start_date: string;
+  start_amount: number;
 }
 
 export interface RecurringMark {
@@ -63,6 +87,8 @@ export interface InstalmentPlan {
   interest_rate: number;
   /** The card purchase this plan was converted from (null for plans added by hand). */
   purchase_txn_id: string | null;
+  /** Only for plans added by hand; a converted purchase uses the purchase's category. */
+  category_id?: string | null;
 }
 
 export interface InstalmentMark {

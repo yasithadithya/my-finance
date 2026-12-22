@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getAccounts } from "@/lib/data";
+import { loadCategories } from "@/lib/categories";
 import { currentMonth, dayLabel, lkr, monthLabel, monthRange, shiftMonth } from "@/lib/format";
 import type { Txn } from "@/lib/types";
 import TxnRow from "@/components/TxnRow";
@@ -23,7 +24,7 @@ export const dynamic = "force-dynamic";
 export default async function TransactionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; account?: string }>;
+  searchParams: Promise<{ month?: string; account?: string; category?: string }>;
 }) {
   const sp = await searchParams;
   const ym = /^\d{4}-\d{2}$/.test(sp.month ?? "") ? sp.month! : currentMonth();
@@ -31,6 +32,9 @@ export default async function TransactionsPage({
   const { start, end } = monthRange(ym);
 
   const supabase = await createClient();
+  const categories = await loadCategories(supabase);
+  // "none" = expenses without a category.
+  const category = sp.category === "none" || categories?.some((c) => c.id === sp.category) ? sp.category! : "";
   let q = supabase
     .from("transactions")
     .select("*")
@@ -40,6 +44,11 @@ export default async function TransactionsPage({
     .order("created_at", { ascending: false });
   if (account) q = q.or(`from_account_id.eq.${account},to_account_id.eq.${account}`);
 
+  if (category && categories) {
+    q = q.eq("kind", "expense");
+    q = category === "none" ? q.is("category_id", null) : q.eq("category_id", category);
+  }
+
   const [{ data }, accounts] = await Promise.all([q, getAccounts({ includeArchived: true })]);
   const txns = (data ?? []) as Txn[];
   const byId = new Map(accounts.map((a) => [a.id, a]));
@@ -47,7 +56,8 @@ export default async function TransactionsPage({
   const groups = new Map<string, Txn[]>();
   for (const t of txns) groups.set(t.date, [...(groups.get(t.date) ?? []), t]);
 
-  const link = (m: string, acc = account) => `/transactions?month=${m}${acc ? `&account=${acc}` : ""}`;
+  const link = (m: string, acc = account, cat = category) =>
+    `/transactions?month=${m}${acc ? `&account=${acc}` : ""}${cat ? `&category=${cat}` : ""}`;
 
   return (
     <div className="page-in space-y-6">
@@ -55,18 +65,31 @@ export default async function TransactionsPage({
         <MonthNav label={monthLabel(ym)} prev={link(shiftMonth(ym, -1))} next={link(shiftMonth(ym, 1))} />
       </PageHeader>
 
-      <FilterRail
-        label="Filter by account"
-        selected={account || "all"}
-        options={[
-          { key: "all", label: "All", href: link(ym, "") },
-          ...accounts.filter((a) => !a.archived).map((a) => ({ key: a.id, label: a.name, href: link(ym, a.id) })),
-        ]}
-      />
+      <div className="flex flex-col gap-3">
+        <FilterRail
+          label="Filter by account"
+          selected={account || "all"}
+          options={[
+            { key: "all", label: "All", href: link(ym, "") },
+            ...accounts.filter((a) => !a.archived).map((a) => ({ key: a.id, label: a.name, href: link(ym, a.id) })),
+          ]}
+        />
+        {categories && categories.length > 0 && (
+          <FilterRail
+            label="Filter by category"
+            selected={category || "all"}
+            options={[
+              { key: "all", label: "Any category", href: link(ym, account, "") },
+              ...categories.filter((c) => !c.hidden || c.id === category).map((c) => ({ key: c.id, label: c.name, href: link(ym, account, c.id) })),
+              { key: "none", label: "Uncategorised", href: link(ym, account, "none") },
+            ]}
+          />
+        )}
+      </div>
 
       {txns.length === 0 ? (
         <p className="card p-5 text-[0.9375rem] text-muted">
-          No transactions this month. <Link href="/add" className="link">Add one</Link>
+          {account || category ? "Nothing matches these filters this month." : "No transactions this month."} <Link href="/add" className="link">Add one</Link>
         </p>
       ) : (
         [...groups.entries()].map(([date, list]) => (
@@ -79,7 +102,7 @@ export default async function TransactionsPage({
               {spentOn(list) > 0 && <span className="aside quiet num">Spent {lkr(spentOn(list))}</span>}
             </div>
             <ul className="ledger">
-              {list.map((t) => <TxnRow key={t.id} t={t} byId={byId} />)}
+              {list.map((t) => <TxnRow key={t.id} t={t} byId={byId} categories={categories} />)}
             </ul>
           </section>
         ))

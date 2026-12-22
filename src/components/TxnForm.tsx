@@ -5,7 +5,8 @@ import { createTxn, updateTxn } from "@/app/actions";
 import AmountInput from "@/components/AmountInput";
 import GlassSegments from "@/components/GlassSegments";
 import CommitButton from "@/components/CommitButton";
-import type { Account, Txn, TxnKind } from "@/lib/types";
+import CategoryPicker from "@/components/CategoryPicker";
+import type { Account, Category, Txn, TxnKind } from "@/lib/types";
 
 type Kind = Exclude<TxnKind, "adjustment">;
 const KINDS: { value: Kind; label: string }[] = [
@@ -32,10 +33,13 @@ export default function TxnForm({
   accounts,
   today,
   initial,
+  categories,
 }: {
   accounts: Pick<Account, "id" | "name" | "type">[];
   today: string;
   initial?: Txn;
+  /** Null until migration 0005 is run: the picker stays out of the form. */
+  categories: Category[] | null;
 }) {
   const editing = !!initial;
   const [state, action] = useActionState(editing ? updateTxn : createTxn, undefined);
@@ -103,6 +107,10 @@ export default function TxnForm({
           )}
         </div>
       )}
+
+      {categories && kind === "expense" && <CategoryPicker categories={categories} initial={initial?.category_id} />}
+      {/* Changing an expense to something else drops its category. */}
+      {categories && kind !== "expense" && <input type="hidden" name="category_id" value="" />}
 
       <div>
         <label className="label" htmlFor="note">Note</label>

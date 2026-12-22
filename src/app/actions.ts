@@ -6,9 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 import { addDays, dayIn, monthRange, round2, shiftMonth, todayColombo } from "@/lib/format";
 import { sendToSubscriptions, type PushSub } from "@/lib/push";
 import { monthlyWithInterest } from "@/lib/statements";
-import type { AccountType, TxnKind } from "@/lib/types";
+import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/categoryLook";
+import { isDebtType, type AccountType, type TxnKind } from "@/lib/types";
 
-export type FormState = { error?: string } | undefined;
+/** `values` hands back what was typed: React clears a form after its action, even a refused one. */
+export type FormState = { error?: string; values?: Record<string, string> } | undefined;
 
 const str = (fd: FormData, k: string) => {
   const v = fd.get(k);
@@ -20,6 +22,9 @@ const money = (fd: FormData, k: string) => {
   const n = Number(v.replace(/[,\s]/g, "")); // allow "1,250" or "1 250"
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
 };
+const typed = (fd: FormData) => Object.fromEntries([...fd].filter((e): e is [string, string] => typeof e[1] === "string"));
+/** The chosen category, only if the form asked (it doesn't until migration 0005 is run). */
+const categoryOf = (fd: FormData): { category_id?: string | null } => (fd.has("category_id") ? { category_id: str(fd, "category_id") } : {});
 const int = (fd: FormData, k: string) => {
   const v = str(fd, k);
   return v === null ? null : parseInt(v, 10);
@@ -64,6 +69,7 @@ function readTxn(fd: FormData) {
     note,
     from_account_id: kind === "income" ? null : from,
     to_account_id: kind === "expense" ? null : to,
+    ...categoryOf(fd),
   };
   if (kind !== "income" && !row.from_account_id) return { error: "Pick the account the money comes from." };
   if (kind !== "expense" && !row.to_account_id) return { error: "Pick the account the money goes to." };
@@ -177,6 +183,8 @@ const isDate = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.t
 
 /** Postgres "unique_violation": the row is already there. */
 const UNIQUE_VIOLATION = "23505";
+/** Matches no row. */
+const NO_ID = "00000000-0000-0000-0000-000000000000";
 
 /**
  * Tick a fixed payment for a month. Records the expense unless account is "none".
@@ -206,10 +214,18 @@ export async function tickRecurring(fd: FormData) {
   }
 
   if (account !== "none") {
-    const { data: item } = await supabase.from("recurring_items").select("name").eq("id", itemId).maybeSingle();
+    const { data: item } = await supabase.from("recurring_items").select("*").eq("id", itemId).maybeSingle();
     const { data, error } = await supabase
       .from("transactions")
-      .insert({ kind: "expense", amount, date, from_account_id: account, recurring_item_id: itemId, note: item?.name ?? null })
+      .insert({
+        kind: "expense",
+        amount,
+        date,
+        from_account_id: account,
+        recurring_item_id: itemId,
+        note: item?.name ?? null,
+        ...(item?.category_id ? { category_id: item.category_id } : {}),
+      })
       .select("id")
       .single();
     if (error) {
@@ -253,6 +269,7 @@ export async function saveRecurringItem(_: FormState, fd: FormData): Promise<For
     end_month: end ? monthRange(end).start : null,
     active: fd.get("active") === "on",
     sort_order: int(fd, "sort_order") ?? 0,
+    ...categoryOf(fd),
   };
   const supabase = await createClient();
   const { error } = id
@@ -365,6 +382,7 @@ export async function savePlan(_: FormState, fd: FormData): Promise<FormState> {
     monthly_amount: monthly,
     first_billing_month: monthRange(first).start,
     interest_rate: rate,
+    ...categoryOf(fd),
   };
   const { error } = id
     ? await supabase.from("instalment_plans").update(row).eq("id", id)
@@ -607,4 +625,72 @@ export async function sendTestPush(): Promise<{ error?: string; sent?: number }>
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Sending failed." };
   }
+}
+
+// ------------------------------------------------------------------ categories
+
+export async function saveCategory(_: FormState, fd: FormData): Promise<FormState> {
+  const id = str(fd, "id");
+  const refuse = (error: string) => ({ error, values: typed(fd) });
+  const name = str(fd, "name");
+  const icon = str(fd, "icon") ?? "tag";
+  const color = str(fd, "color") ?? "gray";
+  const budget = money(fd, "budget");
+  if (!name) return refuse("Give the category a name.");
+  if (!Object.hasOwn(CATEGORY_ICONS, icon) || !Object.hasOwn(CATEGORY_COLORS, color)) return refuse("Pick an icon and a colour.");
+  if (budget !== null && (Number.isNaN(budget) || budget <= 0)) return refuse("The budget must be above 0, or empty for none.");
+  const row = { name, icon, color, budget, hidden: fd.get("shown") !== "on", sort_order: int(fd, "sort_order") || 0 };
+  const supabase = await createClient();
+  const { error } = id
+    ? await supabase.from("categories").update(row).eq("id", id)
+    : await supabase.from("categories").insert(row);
+  if (error) return refuse(error.code === UNIQUE_VIOLATION ? "You already have a category with that name." : error.message);
+  revalidateAll();
+  redirect("/categories");
+}
+
+// ------------------------------------------------------------------ savings goals
+
+export async function saveGoal(_: FormState, fd: FormData): Promise<FormState> {
+  const id = str(fd, "id");
+  const refuse = (error: string) => ({ error, values: typed(fd) });
+  const name = str(fd, "name");
+  const account = str(fd, "account_id");
+  const target = money(fd, "target_amount");
+  const date = str(fd, "target_date");
+  if (!name) return refuse("Give the goal a name.");
+  if (target === null || Number.isNaN(target) || target <= 0) return refuse("Enter a target above 0.");
+  if (!account) return refuse("Pick the account that holds the money.");
+  if (date && !isDate(date)) return refuse("Pick a valid date.");
+
+  const supabase = await createClient();
+  const [{ data: acc }, { data: old }] = await Promise.all([
+    supabase.from("account_balances").select("type,balance").eq("id", account).maybeSingle(),
+    supabase.from("goals").select("account_id,target_date").eq("id", id ?? NO_ID).maybeSingle(),
+  ]);
+  if (!acc || isDebtType(acc.type)) return refuse("Pick a bank, cash, savings or fixed deposit account.");
+  const today = todayColombo();
+  if (date && date <= today && date !== old?.target_date) return refuse("The date must be in the future.");
+
+  // A new goal, or one moved to another account, starts from what that account holds today.
+  const fresh = old?.account_id !== account;
+  const row = {
+    name,
+    account_id: account,
+    target_amount: target,
+    target_date: date,
+    ...(fresh ? { start_date: today, start_amount: Math.max(0, Number(acc.balance)) } : {}),
+  };
+  const { error } = id ? await supabase.from("goals").update(row).eq("id", id) : await supabase.from("goals").insert(row);
+  if (error) return refuse(error.code === UNIQUE_VIOLATION ? "That account already has a goal. Pick another one." : error.message);
+  revalidateAll();
+  redirect("/goals");
+}
+
+export async function deleteGoal(fd: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("goals").delete().eq("id", str(fd, "id")!);
+  if (error) throw new Error(error.message);
+  revalidateAll();
+  redirect("/goals");
 }

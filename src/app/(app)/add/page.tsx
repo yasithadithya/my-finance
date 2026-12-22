@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getAccounts } from "@/lib/data";
+import { loadAccounts } from "@/lib/data";
+import { loadCategories } from "@/lib/categories";
+import { createClient } from "@/lib/supabase/server";
 import { todayColombo } from "@/lib/format";
 import TxnForm from "@/components/TxnForm";
 import PageHeader from "@/components/PageHeader";
@@ -8,7 +10,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AddPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
-  const accounts = await getAccounts();
+  const supabase = await createClient();
+  const [accounts, categories] = await Promise.all([loadAccounts(supabase), loadCategories(supabase)]);
   return (
     <div className="page-in space-y-5">
       <PageHeader title="Add transaction" />
@@ -23,7 +26,7 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
           Add an account first: <Link href="/accounts/new" className="link">new account</Link>.
         </p>
       ) : (
-        <TxnForm key={saved ? Date.now() : "new"} accounts={accounts} today={todayColombo()} />
+        <TxnForm key={saved ? Date.now() : "new"} accounts={accounts} today={todayColombo()} categories={categories} />
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAccounts, toPlan } from "@/lib/data";
+import { loadCategories } from "@/lib/categories";
 import { billedCount, firstStatementMonth, hasInterest, leftToPay, totalPayable } from "@/lib/statements";
 import { currentMonth, lkr, monthLabel, shiftMonth, todayColombo } from "@/lib/format";
 import { deletePlan, deleteTxn } from "@/app/actions";
@@ -23,10 +24,11 @@ export default async function EditTxnPage({
   const { id } = await params;
   const sp = await searchParams;
   const supabase = await createClient();
-  const [{ data }, accounts, planRes] = await Promise.all([
+  const [{ data }, accounts, planRes, categories] = await Promise.all([
     supabase.from("transactions").select("*").eq("id", id).maybeSingle(),
     getAccounts({ includeArchived: true }),
     supabase.from("instalment_plans").select("*").eq("purchase_txn_id", id).maybeSingle(),
+    loadCategories(supabase),
   ]);
   if (!data) notFound();
   const t = data as Txn;
@@ -89,7 +91,7 @@ export default async function EditTxnPage({
           <Link href={`/accounts/${t.from_account_id}#plans`} className="link">Change the plan</Link> to change it.
         </p>
       ) : (
-        <TxnForm accounts={accounts} today={todayColombo()} initial={t} />
+        <TxnForm accounts={accounts} today={todayColombo()} initial={t} categories={categories} />
       )}
       {!isCharge && (
         <form action={deleteTxn}>

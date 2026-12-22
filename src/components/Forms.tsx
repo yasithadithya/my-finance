@@ -10,7 +10,8 @@ import {
   saveStatement,
 } from "@/app/actions";
 import AmountInput from "@/components/AmountInput";
-import type { Account, InstalmentPlan, RecurringItem, Receivable, Statement } from "@/lib/types";
+import { CategorySelect } from "@/components/CategoryPicker";
+import type { Account, Category, InstalmentPlan, RecurringItem, Receivable, Statement } from "@/lib/types";
 import CommitButton from "@/components/CommitButton";
 
 type Opt = Pick<Account, "id" | "name">;
@@ -18,7 +19,7 @@ type Opt = Pick<Account, "id" | "name">;
 
 // ------------------------------------------------------------------ fixed payment
 
-export function RecurringForm({ initial, accounts }: { initial?: RecurringItem; accounts: Opt[] }) {
+export function RecurringForm({ initial, accounts, categories }: { initial?: RecurringItem; accounts: Opt[]; categories: Category[] | null }) {
   const [state, action] = useActionState(saveRecurringItem, undefined);
   return (
     <form action={action} className="space-y-4">
@@ -45,6 +46,9 @@ export function RecurringForm({ initial, accounts }: { initial?: RecurringItem; 
         </select>
         <p className="hint mt-1.5">With an account set, ticking it on the Pay tab records the payment in one tap.</p>
       </div>
+      {categories && (
+        <CategorySelect categories={categories} initial={initial?.category_id} hint="Payments you tick from now on get this category." />
+      )}
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="end_month">Last month (optional)</label>
@@ -77,12 +81,15 @@ export function PlanForm({
   initial,
   thisMonth,
   purchase,
+  categories,
 }: {
   cardId: string;
   initial?: InstalmentPlan;
   thisMonth: string;
   /** Converting an existing card purchase: pre-fills the name, price and first statement. */
   purchase?: { id: string; name: string; amount: number; firstMonth: string };
+  /** For plans added by hand. A converted purchase already has its category. */
+  categories?: Category[] | null;
 }) {
   const [state, action] = useActionState(savePlan, undefined);
   const [total, setTotal] = useState(String(initial?.total_price ?? purchase?.amount ?? ""));
@@ -132,6 +139,7 @@ export function PlanForm({
         <label className="label" htmlFor="first_billing_month">First billed on the statement of</label>
         <input id="first_billing_month" name="first_billing_month" type="month" defaultValue={initial?.first_billing_month.slice(0, 7) ?? purchase?.firstMonth ?? thisMonth} className="field" required />
       </div>
+      {categories && !purchase && !initial?.purchase_txn_id && <CategorySelect categories={categories} initial={initial?.category_id} />}
       {preview && <p className="num rounded-xl bg-accent/10 px-4 py-3 text-sm font-medium text-accent">{preview}</p>}
       <CommitButton title={initial ? "Save plan" : purchase ? "Convert to instalments" : "Add plan"} successTitle="Saved" error={state?.error} />
     </form>
