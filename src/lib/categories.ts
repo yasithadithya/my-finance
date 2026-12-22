@@ -100,11 +100,11 @@ export function budgetReminders(rows: SpendRow[], ym: string, money: (n: number)
     out.push({
       key: `budget-${c.id}`,
       tone: state === "over" ? "out" : "warn",
-      title: state === "over" ? `${c.name} is over budget` : `${c.name} budget is nearly used`,
+      title: `${c.name} budget`,
       body:
         state === "over"
-          ? `${money(spent - c.budget)} over the ${money(c.budget)} limit.`
-          : `${money(c.budget - spent)} left of ${money(c.budget)}.`,
+          ? `${money(spent - c.budget)} over`
+          : `${money(c.budget - spent)} left`,
       href: `/spending?month=${ym}`,
       push: false,
     });

@@ -79,26 +79,24 @@ export default function PushToggle() {
   const canToggle = state === "on" || state === "off";
   return (
     <div className="ledger">
-      <label className="flex items-center gap-3.5 px-4 py-3.5">
+      <label className="flex items-center gap-3.5 px-4 py-3">
         <span className="avatar bg-out text-white" aria-hidden>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5h4" />
           </svg>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[0.9375rem] font-medium">Reminders on this phone</span>
-          <span className="block text-[0.8125rem] text-muted">
-            {state === "on" && "Every morning around 8:00 for bills and payments due."}
-            {state === "off" && "Get a notification when a bill is due."}
-            {state === "blocked" && "Blocked. Allow notifications for this app in Chrome's site settings."}
-            {state === "unsupported" && (KEY ? "Install the app to your home screen first." : "Push keys aren't set up yet (see README).")}
-            {state === "loading" && "Checking…"}
-          </span>
+          <span className="block text-[0.9375rem] font-medium">Bill reminders</span>
+          {(state === "blocked" || state === "unsupported") && (
+            <span className="block text-[0.8125rem] text-muted">
+              {state === "blocked" ? "Blocked in browser settings" : KEY ? "Install the app first" : "Push keys missing (see README)"}
+            </span>
+          )}
         </span>
         <input
           type="checkbox"
           role="switch"
-          aria-label="Reminders on this phone"
+          aria-label="Bill reminders on this phone"
           className="switch"
           checked={state === "on"}
           disabled={!canToggle || busy}
@@ -106,8 +104,8 @@ export default function PushToggle() {
         />
       </label>
       {state === "on" && (
-        <button className="block w-full px-4 py-3.5 text-left text-[1.0625rem] text-accent active:bg-surface-3" onClick={test} disabled={busy}>
-          Send a test notification
+        <button className="block w-full px-4 py-3.5 text-left text-[0.9375rem] text-accent active:bg-surface-3" onClick={test} disabled={busy}>
+          Send a test
         </button>
       )}
       {msg && <p className="px-4 py-3 text-xs text-muted">{msg}</p>}

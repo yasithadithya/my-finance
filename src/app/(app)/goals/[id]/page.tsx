@@ -8,7 +8,7 @@ import { isDebtType } from "@/lib/types";
 import { deleteGoal } from "@/app/actions";
 import Amount from "@/components/Amount";
 import GoalForm from "@/components/GoalForm";
-import { GoalChip, goalDate, paceLine } from "@/components/GoalRow";
+import { GoalChip, paceLine } from "@/components/GoalRow";
 import HoldToConfirm from "@/components/HoldToConfirm";
 import PageHeader from "@/components/PageHeader";
 
@@ -25,11 +25,11 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
   const taken = new Set(goals.filter((x) => x.id !== id).map((x) => x.account_id));
   const free = accounts
     .filter((a) => a.id === account.id || (!a.archived && !isDebtType(a.type) && !taken.has(a.id)))
-    .map(({ id, name }) => ({ id, name }));
+    .map(({ id, name, type }) => ({ id, name, type }));
 
   return (
     <div className="page-in space-y-6">
-      <PageHeader title={goal.name} back={{ href: "/goals", label: "Savings goals" }}>
+      <PageHeader title={goal.name} back={{ href: "/goals", label: "Goals" }}>
         <p className="mt-2 text-[2.5rem]"><Amount value={g.saved} track={`goal-${id}`} /></p>
         <p className="num mt-1 text-[0.9375rem] text-muted">
           of {lkr(goal.target_amount)} in <Link href={`/accounts/${account.id}`} className="link">{account.name}</Link>
@@ -42,23 +42,22 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
           <GoalChip status={g.status} />
         </div>
         <div className="meter mt-3"><span className="bg-in" style={{ width: `${g.pct}%` }} /></div>
-        <p className="num mt-3 text-[0.9375rem]">{paceLine(g)}</p>
-        {g.status === "behind" && (
-          <p className="num mt-1 text-[0.8125rem] text-muted">
-            {lkr(g.behindBy)} below a steady pace from {lkr(goal.start_amount)} on {goalDate(goal.start_date)}.
+        {paceLine(g) && (
+          <p className="num mt-3 flex justify-between gap-3 text-[0.9375rem]">
+            {paceLine(g)}
+            {g.status === "behind" && <span className="text-warn">{lkr(g.behindBy)} behind</span>}
           </p>
         )}
       </section>
 
       <section>
-        <div className="section-head"><h2>Edit goal</h2></div>
+        <div className="section-head"><h2>Edit</h2></div>
         <GoalForm key={`${goal.account_id}-${goal.target_amount}`} initial={goal} accounts={free} tomorrow={addDays(todayColombo(), 1)} />
       </section>
 
       <form action={deleteGoal}>
         <input type="hidden" name="id" value={id} />
-        <HoldToConfirm title="Hold to delete goal" committedTitle="Deleted" />
-        <p className="hint mt-2 text-center">The account and its money stay as they are.</p>
+        <HoldToConfirm title="Hold to delete" committedTitle="Deleted" />
       </form>
     </div>
   );

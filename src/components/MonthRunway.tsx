@@ -77,8 +77,6 @@ export default function MonthRunway({
 
   const eventDays = new Set(events.map((e) => dayNo(e.date)));
   const todayDay = dayNo(today); // below 1 or above n when today is outside the strip
-  const open = events.filter((e) => !e.done && !e.carried);
-  const next = open.find((e) => e.date >= today) ?? open[0];
   const pos = (d: string) => `${((dayNo(d) - 0.5) / n) * 100}%`;
 
   return (
@@ -104,14 +102,6 @@ export default function MonthRunway({
 
       <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
         <span className="num shrink-0">{shortDate(first)}</span>
-        {next ? (
-          <span className="min-w-0 text-center">
-            Next: <span className="text-text">{next.label}</span>
-            {next.amount !== undefined && <span className="num"> {lkr(next.amount)}</span>} on {shortDate(next.date)}
-          </span>
-        ) : (
-          <span className="text-center">{events.length ? "Nothing else due this month" : "No bills or fixed payments dated this month"}</span>
-        )}
         <span className="num shrink-0">{shortDate(last)}</span>
       </div>
 

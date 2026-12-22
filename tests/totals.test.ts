@@ -31,7 +31,7 @@ test("22 December 2026: both totals match the app, and the breakdown explains th
   assert.equal(p.canSpend, 25687.58);
   assert.equal(p.net, 262538.09);
   assert.deepEqual(p.counted.map((x) => [x.label, x.value]), [["Accounts", 126728.12], ["BOC CC", -92959.54], ["Com CC", -8081]]);
-  assert.deepEqual(p.notCounted.map((x) => [x.label, x.value]), [["Savings / FD", 263299.51], ["Com CC, later instalments", -26449]]);
+  assert.deepEqual(p.notCounted.map((x) => [x.label, x.value]), [["Savings / FD", 263299.51], ["Com CC, later", -26449]]);
 });
 
 test("every part is shown: counted adds up to can spend, everything to net position", () => {
@@ -168,9 +168,9 @@ test("the plant can't reach full bloom with a card above 80% or a bill overdue",
   const card = (balance: number) => ({ ...account("BOC CC", "credit_card", balance, 15), credit_limit: 100000 });
   const pay = (p: Partial<NextPayment>) => ({ label: "Gym", overdue: false, ...p }) as NextPayment;
   assert.equal(holdBack([card(-80000)], [pay({})]), undefined); // exactly 80% is allowed
-  assert.equal(holdBack([card(-80000.01)], []), "BOC CC is above 80% of its limit");
-  assert.equal(holdBack([card(-100)], [pay({ overdue: true })]), "Gym is overdue");
-  assert.equal(holdBack([card(-100)], [pay({ label: "BOC CC bill", late: { amount: 1, since: today } })]), "BOC CC bill is overdue");
+  assert.equal(holdBack([card(-80000.01)], []), "BOC CC above 80%");
+  assert.equal(holdBack([card(-100)], [pay({ overdue: true })]), "Gym overdue");
+  assert.equal(holdBack([card(-100)], [pay({ label: "BOC CC bill", late: { amount: 1, since: today } })]), "BOC CC bill overdue");
   assert.equal(holdBack([{ ...card(-90000), credit_limit: null }], []), undefined);
 });
 

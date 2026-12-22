@@ -16,7 +16,6 @@ export default function LoginPage() {
           <span className="coin coin-3" />
         </div>
         <h1 className="large-title text-[2.5rem]">My Expenses</h1>
-        <p className="mt-2 text-[0.9375rem] text-muted">Sign in to see your accounts and what&apos;s due.</p>
       </div>
       {/* Interaction area */}
       <form action={action} className="space-y-4 pb-[max(2rem,env(safe-area-inset-bottom))]">

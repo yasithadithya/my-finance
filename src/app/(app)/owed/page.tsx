@@ -21,11 +21,11 @@ export default async function OwedPage() {
     <div className="page-in space-y-6">
       <PageHeader title="Owed to me" back={{ href: "/", label: "Home" }} action={<AddAction href="/owed/new" label="Someone owes me" />}>
         <p className="mt-2 text-[2.5rem] text-in"><Amount value={confirmed} /></p>
-        {quoted > 0 && <p className="num mt-1 text-[0.8125rem] text-muted">+ {lkr(quoted)} quoted, not confirmed</p>}
+        {quoted > 0 && <p className="num mt-1 text-[0.8125rem] text-muted">+ {lkr(quoted)} quoted</p>}
       </PageHeader>
 
       {open.length === 0 ? (
-        <p className="card p-5 text-[0.9375rem] text-muted">Nobody owes you anything right now.</p>
+        <p className="card p-5 text-[0.9375rem] text-muted">Nothing owed</p>
       ) : (
         <ul className="ledger">
           {open.map((r) => {
@@ -36,9 +36,8 @@ export default async function OwedPage() {
                   <span className="min-w-0">
                     <span className="block truncate text-[0.9375rem] font-medium">{r.who}</span>
                     <span className="block truncate text-[0.8125rem] text-muted">
-                      {RECEIVABLE_STATUS_LABEL[r.shown_status]}
-                      {r.description ? ` · ${r.description}` : ""}
-                      {r.expected_date && <span className={late ? "text-out" : ""}> · by {shortDate(r.expected_date)}</span>}
+                      {r.description || RECEIVABLE_STATUS_LABEL[r.shown_status]}
+                      {r.expected_date && <span className={late ? "text-out" : ""}> · {shortDate(r.expected_date)}</span>}
                     </span>
                   </span>
                   <span className={`num shrink-0 text-[0.9375rem] font-semibold ${r.shown_status === "quoted" ? "text-muted" : "text-in"}`}>{lkr(r.outstanding)}</span>
@@ -55,7 +54,7 @@ export default async function OwedPage() {
           <ul className="ledger text-muted">
             {done.map((r) => (
               <li key={r.id}>
-                <Link href={`/owed/${r.id}`} className="flex justify-between px-4 py-3">
+                <Link href={`/owed/${r.id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-[0.9375rem]">
                   <span className="truncate">{r.who}{r.description ? ` · ${r.description}` : ""}</span>
                   <span className="num">{lkr(r.amount)}</span>
                 </Link>

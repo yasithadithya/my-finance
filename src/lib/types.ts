@@ -146,7 +146,7 @@ export const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
   { value: "cash", label: "Cash" },
   { value: "savings", label: "Savings" },
   { value: "fd", label: "Fixed deposit" },
-  { value: "loan", label: "Loan (money I owe)" },
+  { value: "loan", label: "Loan" },
 ];
 
 export const TYPE_GROUP_LABEL: Record<AccountType, string> = {

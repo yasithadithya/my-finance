@@ -41,7 +41,7 @@ export function formatAmount(raw: string, allowNegative = false): string {
 type Props = {
   id?: string;
   name?: string;
-  /** Caption above the amount (uppercase); also the accessible name when no <label> points at the field. */
+  /** Accessible name when no <label> points at the field. */
   label?: string;
   "aria-label"?: string;
   defaultValue?: string | number | null;
@@ -84,10 +84,11 @@ export default function AmountInput({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
-  // The hero figure shrinks to fit its width, on the digits' own spring.
+  // The figure shrinks to fit its width, on the digits' own spring.
   useLayoutEffect(() => {
-    if (size !== "hero" || !figure.current || !box.current) return;
-    const natural = figure.current.scrollWidth, available = box.current.clientWidth;
+    if (!figure.current || !box.current) return;
+    const { paddingLeft, paddingRight } = getComputedStyle(box.current);
+    const natural = figure.current.scrollWidth, available = box.current.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
     setFit(natural > 0 && available > 0 ? Math.min(1, available / natural) : 1);
   }, [buffer, size]);
 
@@ -133,12 +134,11 @@ export default function AmountInput({
 
   return (
     <div className={`amount-field ${hero ? "is-hero" : "is-compact sp-glass"} ${focused ? "is-focused" : ""} ${className}`}>
-      {label && hero && <span className="amount-caption" aria-hidden>{label}</span>}
       <div ref={box} className="amount-box" key={knocks} data-knock={knocks > 0 || undefined}>
         <span
           ref={figure}
           className="amount-figure num"
-          style={hero ? { scale: String(fit) } : undefined}
+          style={{ scale: String(fit) }}
           aria-hidden
         >
           <span className="amount-symbol">Rs</span>

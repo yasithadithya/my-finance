@@ -55,9 +55,9 @@ export function moodFor(change: number, turnover: number): Exclude<MoodKey, "new
 /** What keeps the plant from full bloom: a card above 80% of its limit, or a bill that's overdue. */
 export function holdBack(accounts: Account[], payments: NextPayment[]): string | undefined {
   const card = accounts.find((a) => a.type === "credit_card" && a.credit_limit && -a.balance! / a.credit_limit > 0.8);
-  if (card) return `${card.name} is above 80% of its limit`;
+  if (card) return `${card.name} above 80%`;
   const late = payments.find((p) => p.overdue || p.late);
-  return late && `${late.label} is overdue`;
+  return late && `${late.label} overdue`;
 }
 
 /** Today's net position against the same day last month. Cached, so the layout and Home share one lookup. */

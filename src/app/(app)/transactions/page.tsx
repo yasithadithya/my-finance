@@ -79,7 +79,7 @@ export default async function TransactionsPage({
             label="Filter by category"
             selected={category || "all"}
             options={[
-              { key: "all", label: "Any category", href: link(ym, account, "") },
+              { key: "all", label: "All", href: link(ym, account, "") },
               ...categories.filter((c) => !c.hidden || c.id === category).map((c) => ({ key: c.id, label: c.name, href: link(ym, account, c.id) })),
               { key: "none", label: "Uncategorised", href: link(ym, account, "none") },
             ]}
@@ -89,7 +89,7 @@ export default async function TransactionsPage({
 
       {txns.length === 0 ? (
         <p className="card p-5 text-[0.9375rem] text-muted">
-          {account || category ? "Nothing matches these filters this month." : "No transactions this month."} <Link href="/add" className="link">Add one</Link>
+          Nothing here. <Link href="/add" className="link">Add one</Link>
         </p>
       ) : (
         [...groups.entries()].map(([date, list]) => (
@@ -99,7 +99,7 @@ export default async function TransactionsPage({
                 <span className="num text-text">{Number(date.slice(8, 10))}</span>
                 <span>{weekday(date)}</span>
               </h2>
-              {spentOn(list) > 0 && <span className="aside quiet num">Spent {lkr(spentOn(list))}</span>}
+              {spentOn(list) > 0 && <span className="aside quiet num">{lkr(spentOn(list))}</span>}
             </div>
             <ul className="ledger">
               {list.map((t) => <TxnRow key={t.id} t={t} byId={byId} categories={categories} />)}
