@@ -34,7 +34,7 @@ export default async function CategoriesPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[0.9375rem] font-medium">{c.name}{c.hidden && " (hidden)"}</span>
-                  {c.budget && <span className="num block truncate text-[0.8125rem] text-muted">{lkr(c.budget)} a month</span>}
+                  {c.budget && <span className="num block text-[0.8125rem] text-muted">{lkr(c.budget)} a month</span>}
                 </span>
                 <RowChevron />
               </Link>

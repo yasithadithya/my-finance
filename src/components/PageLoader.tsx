@@ -65,7 +65,7 @@ function Rows({ n }: { n: number }) {
 function Dashboard() {
   return (
     <>
-      <div className="space-y-3 px-1">
+      <div className="space-y-3">
         <Bar className="h-3 w-24" />
         <Bar className="h-11 w-56" />
         <Bar className="h-8 w-40 rounded-full" />
@@ -89,7 +89,7 @@ function Dashboard() {
 function List({ chips }: { chips: boolean }) {
   return (
     <>
-      <Bar className="ml-1 h-8 w-40" />
+      <Bar className="h-8 w-40" />
       {chips && (
         <div className="flex gap-2">
           {[3, 5.5, 4.5, 5].map((w, i) => (
@@ -106,7 +106,7 @@ function List({ chips }: { chips: boolean }) {
 function Detail() {
   return (
     <>
-      <div className="space-y-2.5 px-1">
+      <div className="space-y-2.5">
         <Bar className="h-8 w-44" />
         <Bar className="h-10 w-36" />
         <Bar className="h-3 w-48" />

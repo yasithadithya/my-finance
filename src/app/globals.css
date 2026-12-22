@@ -26,6 +26,7 @@
   --teal: #30b0c7;
   --gray: #8e8e93;
   --switch-off: rgb(120 120 128 / 0.16);
+  --nav-h: 3.75rem;            /* tab bar, without the safe area */
   color-scheme: light;
 }
 
@@ -85,12 +86,16 @@
   --font-mono: ui-monospace, "SF Mono", var(--font-sans);
 }
 
+/* Keeps focused and scrolled-to elements clear of the tab bar. */
+html { scroll-padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 1rem); }
+
 body {
   background: linear-gradient(var(--glow, transparent), transparent) 0 0 / 100% 26rem no-repeat, var(--bg);
   transition: background-color 0.6s;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 1.0625rem; /* 17pt body */
+  font-variant-numeric: tabular-nums; /* amounts line up everywhere */
   letter-spacing: -0.01em;
   -webkit-tap-highlight-color: transparent;
 }
@@ -225,7 +230,7 @@ body {
 .appbar {
   position: sticky; top: 0; z-index: 15;
   display: flex; align-items: center; gap: 0.5rem;
-  height: 3.25rem; margin-inline: -1rem; padding-inline: 0.75rem;
+  height: 3.25rem; margin-inline: -1rem; padding-inline: 1rem;
 }
 /* iOS 26 scroll-edge effect: a soft blurred fade rather than a hard bar. */
 .appbar::before {
@@ -243,7 +248,7 @@ body {
   opacity: 0; transform: translateY(4px); transition: opacity 0.2s, transform 0.2s;
 }
 .appbar.is-stuck .appbar-title { opacity: 1; transform: none; }
-.title-area { padding: 0.25rem 0.25rem 0.5rem; }
+.title-area { padding: 0.25rem 0 0.5rem; }
 .large-title { font-size: 2.125rem; line-height: 1.2; font-weight: 700; letter-spacing: 0.01em; }
 
 /* ---------- Inputs: FormField (SwiftPieces, ported) ---------- */
@@ -290,7 +295,7 @@ select.field {
   margin-bottom: 10px; padding-inline: 4px;
 }
 @media (prefers-color-scheme: dark) { .label { color: #a6a49f; } }
-.hint { font-size: 0.8125rem; color: var(--muted); padding-inline: 1rem; line-height: 1.4; }
+.hint { font-size: 0.8125rem; color: var(--muted); line-height: 1.4; }
 
 /* LiquidSwitch (SwiftPieces, ported). Still a plain checkbox, so forms post "on".
    52x32 glass track, 28pt thumb. The thumb's edge facing the move leads on the tight spring and the far edge follows on
@@ -354,7 +359,7 @@ select.field {
 }
 .btn:active:not(:disabled) { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
 .btn:disabled { opacity: 0.45; filter: saturate(0.2); }
-.btn-sm { min-height: 40px; padding: 8px 16px; font-size: 15px; }
+.btn-sm { min-height: 44px; padding: 8px 16px; font-size: 15px; }
 .btn-ghost { --sp-tint: transparent; color: var(--sp-signal); }
 .btn-tonal { --sp-tint: color-mix(in srgb, var(--sp-signal) 18%, transparent); color: var(--sp-signal); }
 @media (prefers-reduced-transparency: reduce) {
@@ -365,6 +370,11 @@ select.field {
 }
 .link { color: var(--accent); font-weight: 400; }
 .link:active { opacity: 0.5; }
+/* Text links stay small but take taps on 44px around them. Links inside a sentence are left alone. */
+.section-head a, .link:not(p .link), .tap { position: relative; }
+.section-head a::after, .link:not(p .link)::after, .tap::after {
+  content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: calc(100% + 1rem); min-width: 44px; height: 44px;
+}
 
 /* ---------- Surfaces ---------- */
 .panel { position: relative; border-radius: 1.25rem; padding: 1rem; background: var(--surface); }
@@ -384,7 +394,7 @@ select.field {
 /* Section header: footnote, uppercase, just above its group. */
 .section-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
-  margin-bottom: 0.4rem; padding-inline: 1rem;
+  margin-bottom: 0.4rem;
 }
 .section-head h2 { font-size: 0.8125rem; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: 0.01em; }
 .section-head a, .section-head .aside { font-size: 0.9375rem; font-weight: 400; color: var(--accent); }
@@ -412,7 +422,7 @@ select.field {
 .pill:active { opacity: 0.7; }
 .pill[aria-current="true"] { background: var(--text); color: var(--bg); }
 
-/* GlassSegments (SwiftPieces, ported). A 40pt row in a 3pt-inset glass track; the signal-tinted glass indicator moves
+/* GlassSegments (SwiftPieces, ported). A 44pt row in a 3pt-inset glass track; the signal-tinted glass indicator moves
    edge by edge (the edge facing the new segment on the tight spring, the far one on the responsive spring) and
    carries the row in the selected ink, so the colour flips exactly under its edge. Container units keep the inner
    ink row aligned with the track while the indicator moves. */
@@ -420,7 +430,7 @@ select.field {
   container-type: inline-size; position: relative; padding: 3px; border-radius: 999px;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer;
 }
-.seg-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 40px; }
+.seg-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 44px; }
 .seg-label {
   display: grid; place-items: center; padding: 0 8px; min-width: 0;
   font-size: 15px; font-weight: 600; color: #5c5a56; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -453,7 +463,7 @@ select.field {
 
 /* Small capsule link (Net position, Breakdown). */
 .tonal-pill {
-  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px;
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px;
   border-radius: 999px; padding: 0 16px; font-size: 15px; font-weight: 600;
   background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 50%), var(--sp-material);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px var(--sp-rim), var(--sp-shadow);
@@ -611,14 +621,14 @@ details > summary::-webkit-details-marker { display: none; }
 }
 .rail-content { position: relative; display: flex; gap: var(--sp-apart); width: max-content; padding-inline: 16px; }
 .rail-chip, .rail-face {
-  display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; white-space: nowrap;
+  display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 999px; white-space: nowrap;
   font-size: 15px; font-weight: 600; color: var(--sp-ink);
 }
 .rail-chip { flex: none; }
 /* The puck: signal glass whose edges travel on their own springs, the one facing the pick leading. */
 .rail-puck {
   --sp-tint: var(--sp-signal);
-  position: absolute; top: 0; height: 40px; border-radius: 999px; overflow: hidden; pointer-events: none;
+  position: absolute; top: 0; height: 44px; border-radius: 999px; overflow: hidden; pointer-events: none;
   left: var(--lo); right: calc(100% - var(--hi));
   transition: left var(--sp-responsive-ms) var(--sp-responsive) 40ms, right var(--sp-responsive-ms) var(--sp-responsive);
 }
@@ -748,9 +758,11 @@ details > summary::-webkit-details-marker { display: none; }
   -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
   mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
-/* The delta chip buds out from behind the last digit, rests a neck's width beside it, and melts back. */
-.odo-delta-room { display: inline-flex; align-self: center; width: 0; transition: width var(--sp-dismiss-ms) var(--sp-dismiss); }
-.odo-delta-room.is-out { width: auto; padding-left: var(--sp-joined); }
+/* The delta chip buds out by the figure, rests for a moment, and melts back. */
+/* Out of the flow: a figure can fill the width, and a chip beside it would widen the page. It floats just below. */
+.odo-delta-room { position: absolute; z-index: 1; left: 0; top: calc(100% + 0.15rem); display: inline-flex; }
+/* On Home it sits above, beside the heading. */
+.hero-money .odo-delta-room { left: 7.75rem; top: auto; bottom: calc(100% - 0.1rem); }
 .odo-delta {
   display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
   font-size: 14px; font-weight: 600; letter-spacing: 0; color: #141414; font-variant-numeric: tabular-nums;
@@ -766,70 +778,30 @@ details > summary::-webkit-details-marker { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { @keyframes odo-bud { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } } }
 
-/* ---------- FloatingDock (SwiftPieces, ported) ---------- */
-/* Every item is its own 48pt glass bubble, resting apart; the selected one floods with the signal tint.
-   A drag across the dock lifts the item under the finger like a key and buds a name bubble above it. */
-.dock {
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 20; pointer-events: none;
-  display: flex; justify-content: center;
-  padding: 0 24px max(12px, env(safe-area-inset-bottom));
-  transition: translate var(--sp-calm-ms) var(--sp-calm), opacity var(--sp-calm-ms) var(--sp-calm);
+/* ---------- Tab bar ---------- */
+/* Solid, so nothing shows through. It sits above the home indicator, and --nav-h leaves the safe area out. */
+.tabbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 20;
+  background: var(--surface); border-top: 0.5px solid var(--line);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.dock.is-tucked { translate: 0 120px; opacity: 0; transition: translate var(--sp-dismiss-ms) var(--sp-dismiss), opacity var(--sp-dismiss-ms) var(--sp-dismiss); }
-.dock-row {
-  pointer-events: auto; position: relative; touch-action: none; user-select: none; -webkit-user-select: none;
-  display: flex; gap: clamp(10px, calc((100vw - 48px - 12px - 5 * 48px) / 4), var(--sp-apart)); padding: 6px;
+.tabbar ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 28rem; height: var(--nav-h); margin-inline: auto; padding-inline: 0.25rem; }
+.tabbar a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 100%;
+  font-size: 0.6875rem; font-weight: 500; line-height: 1; letter-spacing: 0; color: var(--muted);
 }
-.dock-item {
-  position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px;
-  color: #5c5a56;
-  transition:
-    background var(--sp-responsive-ms) var(--sp-responsive), color var(--sp-responsive-ms) var(--sp-responsive),
-    translate var(--sp-dismiss-ms) var(--sp-dismiss), scale var(--sp-dismiss-ms) var(--sp-dismiss);
-}
-@media (prefers-color-scheme: dark) { .dock-item { color: #a6a49f; } }
-.dock-item[aria-current="page"] { --sp-tint: var(--sp-signal); color: var(--sp-on-signal); }
-/* The key under a scrubbing finger rises 5pt and swells to 1.14. */
-.dock-item.is-hovered {
-  z-index: 1; translate: 0 -5px; scale: 1.14;
-  transition: translate var(--sp-responsive-ms) var(--sp-responsive), scale var(--sp-responsive-ms) var(--sp-responsive),
-    background var(--sp-responsive-ms) var(--sp-responsive), color var(--sp-responsive-ms) var(--sp-responsive);
-}
-.dock-item.is-pressed { scale: 0.96; transition: scale var(--sp-tight-ms) var(--sp-tight); }
-/* The symbol bounces as the tint lands under it, 120ms after the selection moves. */
-.dock-item[aria-current="page"] svg { animation: dock-bounce 0.5s 0.12s both; }
-@keyframes dock-bounce { 30% { scale: 1.18 0.86; } 55% { scale: 0.94 1.08; } 80% { scale: 1.02 0.98; } }
-/* The name bubble: buds out of the item to rest a joined gap above its raised top, melts home on release. */
-.dock-name {
-  position: absolute; bottom: calc(100% - 6px + var(--sp-joined)); left: var(--x, 50%);
-  height: 30px; min-width: 30px; padding: 0 12px; border-radius: 999px;
-  display: grid; place-items: center; white-space: nowrap;
-  font-size: 13px; font-weight: 600; color: var(--sp-ink);
-  translate: -50% calc(-5px - 48px * 0.07); scale: 1; opacity: 1; pointer-events: none;
-  transition:
-    left var(--sp-responsive-ms) var(--sp-responsive),
-    translate var(--sp-split-ms) var(--sp-split), scale var(--sp-split-ms) var(--sp-split), opacity 0.2s;
-}
-.dock-name.is-home {
-  translate: -50% calc(var(--sp-joined) + 15px + 24px); scale: 0.72; opacity: 0;
-  transition:
-    translate var(--sp-home-ms) var(--sp-home), scale var(--sp-home-ms) var(--sp-home),
-    opacity var(--sp-home-ms) var(--sp-home), left 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dock-item.is-hovered { translate: none; scale: none; }
-  .dock-item[aria-current="page"] svg { animation: none; }
-  .dock-name.is-home { translate: -50% 0; scale: 1; }
-}
+.tabbar a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.tabbar a:active { opacity: 0.6; }
+.tabbar a:focus-visible { outline-offset: -4px; border-radius: 0.75rem; }
 }
 
 /* ---------- Month runway ---------- */
 /* One tick per day. Past days are tinted, today stands tall, event days are taller. */
 .runway { display: grid; gap: 2px; height: 1.75rem; align-items: end; }
 .runway .day { height: 0.75rem; border-radius: 3px; background: var(--surface-2); transform-origin: bottom; }
-.runway .day.past { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.runway .day.past { background: color-mix(in srgb, var(--muted) 45%, transparent); }
 .runway .day.event { height: 1.125rem; }
-.runway .day.today { height: 1.75rem; background: var(--accent); }
+.runway .day.today { height: 1.75rem; background: var(--text); }
 .runway-marks { position: relative; height: 1.25rem; margin-top: 0.4rem; }
 .runway-marks .mark {
   position: absolute; top: 0; translate: -50% 0;
@@ -837,10 +809,34 @@ details > summary::-webkit-details-marker { display: none; }
 }
 .runway-marks .mark.statement { background: transparent; border: 1.5px solid var(--muted); }
 .runway-marks .mark.fixed { rotate: 0deg; border-radius: 999px; width: 0.45rem; height: 0.45rem; top: 0.05rem; }
-.runway-fill .day { animation: day-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: calc(var(--i) * 16ms); }
-.runway-fill .mark { animation: mark-in 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: 0.6s; }
-@keyframes day-in { from { transform: scaleY(0.15); opacity: 0; } }
-@keyframes mark-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- Daily spending ---------- */
+/* One bar per day on a shared baseline. An invisible slider on top reads a day; its thumb is one bar wide, so it lines up. */
+.daily { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 5rem; margin-top: 0.5rem; border-radius: 4px; }
+.daily .bar { flex: 1; min-width: 0; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--muted) 60%, transparent); }
+.daily .bar.none { height: 2px; border-radius: 1px; background: var(--fill-2); }
+.daily .bar.on { background: var(--text); }
+.daily input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+  appearance: none; -webkit-appearance: none; touch-action: pan-y;
+}
+.daily input::-webkit-slider-runnable-track { height: 100%; }
+.daily input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(100% / var(--n)); height: 100%; }
+.daily input::-moz-range-thumb { width: calc(100% / var(--n)); height: 100%; border: 0; }
+.daily:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* ---------- "…" menu ---------- */
+.more-menu { position: relative; }
+.more-list {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 10; min-width: 13rem; padding: 0.35rem;
+  border-radius: 1rem; background: var(--surface); box-shadow: 0 0 0 0.5px var(--line), 0 12px 32px -8px rgb(0 0 0 / 0.35);
+}
+.more-list a {
+  display: flex; align-items: center; gap: 0.7rem; min-height: 44px; padding: 0 0.75rem; border-radius: 0.7rem;
+  font-size: 0.9375rem; white-space: nowrap;
+}
+.more-list a:active { background: var(--fill); }
+@media (prefers-color-scheme: dark) { .more-list { background: var(--surface-2); } }
 
 /* Page content eases in, like iOS screen transitions. */
 /* SkeletonLoader handoff: content unblurs and rises 6pt on the reveal (calm) spring, 50ms behind the placeholder. */
@@ -936,28 +932,29 @@ details > summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 1.6s; }
-  .loader, .coin, .coin-shadow, .dots span, .runway-fill .day, .runway-fill .mark, .page-in { animation: none; }
+  .loader, .coin, .coin-shadow, .dots span, .page-in { animation: none; }
   .coin, .coin-shadow { opacity: 1; }
   .appbar, .appbar-title { transition: none; }
 }
 
 /* ---------- Mood: the whole app takes its tint from the plant ---------- */
+/* --accent marks what you can tap, and nothing else. In bloom it is purple, so the backdrop there is peach. */
 /* MoodTint renders [data-mood]. Steady and new keep the standard blue. Money in, money out and
    warning colours never change, and no accent here is close to them, so figures always read the same. */
 :root:has([data-mood="steady"], [data-mood="new"]) { --glow: rgb(0 122 255 / 0.1); }
-:root:has([data-mood="blooming"]) { --accent: #a93fb5; --bg: #f8f0f7; --surface-2: #f8f0f7; --glow: rgb(238 127 182 / 0.3); }
+:root:has([data-mood="blooming"]) { --accent: #a93fb5; --bg: #faf3ee; --surface-2: #faf3ee; --glow: rgb(255 170 120 / 0.28); }
 :root:has([data-mood="growing"]) { --accent: #0b7a80; --bg: #eef6f3; --surface-2: #eef6f3; --glow: rgb(76 185 140 / 0.28); }
 :root:has([data-mood="thirsty"]) { --accent: #8a6400; --bg: #f7f3e8; --surface-2: #f7f3e8; --glow: rgb(225 180 70 / 0.28); }
 :root:has([data-mood="wilting"]) { --accent: #59627a; --bg: #ecedf1; --surface-2: #ecedf1; --glow: rgb(110 120 145 / 0.3); }
 @media (prefers-color-scheme: dark) {
-  :root:has([data-mood="blooming"]) { --accent: #c45fd3; --bg: #0d060d; --surface-2: #2c2c2e; --glow: rgb(190 70 150 / 0.34); }
+  :root:has([data-mood="blooming"]) { --accent: #c45fd3; --bg: #0c0705; --surface-2: #2c2c2e; --glow: rgb(170 90 50 / 0.32); }
   :root:has([data-mood="growing"]) { --accent: #1b9a9f; --bg: #040b0a; --surface-2: #2c2c2e; --glow: rgb(30 140 120 / 0.34); }
   :root:has([data-mood="thirsty"]) { --accent: #ab8010; --bg: #0c0903; --surface-2: #2c2c2e; --glow: rgb(150 110 20 / 0.32); }
   :root:has([data-mood="wilting"]) { --accent: #7985a0; --bg: #07080b; --surface-2: #2c2c2e; --glow: rgb(80 90 115 / 0.34); }
 }
 
 /* ---------- Plant ---------- */
-.plant { all: unset; flex: none; width: 7.25rem; cursor: pointer; border-radius: 1.5rem; -webkit-tap-highlight-color: transparent; }
+.plant { all: unset; flex: none; width: 3.5rem; cursor: pointer; border-radius: 1.5rem; -webkit-tap-highlight-color: transparent; }
 .plant:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .plant svg { display: block; width: 100%; height: auto; overflow: visible; }
 .plant-top { transform-box: view-box; transform-origin: 60px 88px; animation: plant-sway 5s ease-in-out infinite alternate; }
@@ -975,7 +972,7 @@ details > summary::-webkit-details-marker { display: none; }
 /* ---------- Categories ---------- */
 .cat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .cat-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 11px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 11px; border-radius: 999px;
   font-size: 15px; font-weight: 500; background: var(--surface); cursor: pointer;
   transition: background-color 0.2s, scale var(--sp-elastic-ms) var(--sp-elastic);
 }

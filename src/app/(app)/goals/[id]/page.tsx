@@ -41,7 +41,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
           <span className="num text-[1.0625rem] font-semibold">{g.pct}%</span>
           <GoalChip status={g.status} />
         </div>
-        <div className="meter mt-3"><span className="bg-accent" style={{ width: `${g.pct}%` }} /></div>
+        <div className="meter mt-3"><span className="bg-in" style={{ width: `${g.pct}%` }} /></div>
         <p className="num mt-3 text-[0.9375rem]">{paceLine(g)}</p>
         {g.status === "behind" && (
           <p className="num mt-1 text-[0.8125rem] text-muted">

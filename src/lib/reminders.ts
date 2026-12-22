@@ -75,19 +75,29 @@ export function buildReminders(
   statements: StatementView[],
   checklist: ChecklistItem[],
   receivables: ReceivableView[],
+  money: (n: number) => string = lkr,
 ): Reminder[] {
   const out: Reminder[] = [];
 
   // Card bills: overdue, due within a week, or a statement just came out.
   for (const s of statements) {
-    if (s.status === "paid") continue;
+    if (s.remaining <= 0) continue;
     const age = daysBetween(s.statement_date, today);
-    if (s.days_left < 0) {
+    if (s.late && s.days_left >= 0) {
       out.push({
         key: `stmt-${s.id}`,
         tone: "out",
         title: `${s.card_name} bill is overdue`,
-        body: `${lkr(s.remaining)} was due ${shortDate(s.due_date)}.`,
+        body: `${money(s.late.amount)} was due ${shortDate(s.late.since)}. It's part of the ${money(s.remaining)} bill due ${shortDate(s.due_date)}.`,
+        href: "/pay",
+        push: true,
+      });
+    } else if (s.days_left < 0) {
+      out.push({
+        key: `stmt-${s.id}`,
+        tone: "out",
+        title: `${s.card_name} bill is overdue`,
+        body: `${money(s.remaining)} was due ${shortDate(s.due_date)}.`,
         href: "/pay",
         push: true,
       });
@@ -95,7 +105,7 @@ export function buildReminders(
       out.push({
         key: `stmt-${s.id}`,
         tone: "warn",
-        title: `${s.card_name}: ${lkr(s.remaining)} due ${relDays(s.days_left)}`,
+        title: `${s.card_name}: ${money(s.remaining)} due ${relDays(s.days_left)}`,
         body: `Statement of ${shortDate(s.statement_date)} · due ${shortDate(s.due_date)}.`,
         href: "/pay",
         push: [7, 3, 1, 0].includes(s.days_left),
@@ -104,7 +114,7 @@ export function buildReminders(
       out.push({
         key: `stmt-${s.id}`,
         tone: "info",
-        title: `New ${s.card_name} statement: ${lkr(s.statement_balance)}`,
+        title: `New ${s.card_name} statement: ${money(s.statement_balance)}`,
         body: `Due ${shortDate(s.due_date)}.`,
         href: "/pay",
         push: age === 0,
@@ -122,7 +132,7 @@ export function buildReminders(
       key: `fixed-${ym}`,
       tone: late ? "out" : "warn",
       title: `${pending.length} fixed payment${pending.length > 1 ? "s" : ""} to pay`,
-      body: `${pending.map((i) => i.name).join(", ")} · ${lkr(total)}`,
+      body: `${pending.map((i) => i.name).join(", ")} · ${money(total)}`,
       href: "/pay",
       push: true,
     });
@@ -136,7 +146,7 @@ export function buildReminders(
       key: `recv-${r.id}`,
       tone: "info",
       title: `Follow up with ${r.who}`,
-      body: `${lkr(r.outstanding)}${r.description ? ` for ${r.description}` : ""} was expected ${shortDate(r.expected_date)}.`,
+      body: `${money(r.outstanding)}${r.description ? ` for ${r.description}` : ""} was expected ${shortDate(r.expected_date)}.`,
       href: `/owed/${r.id}`,
       push: late % 7 === 0,
     });

@@ -100,7 +100,7 @@ export default async function AccountPage({
 
       {sp.reconcile && (
         <section id="reconcile" className="card p-4">
-          <h2 className="mb-3 px-1 text-[1.0625rem] font-semibold">Reconcile with your bank</h2>
+          <h2 className="mb-3 text-[1.0625rem] font-semibold">Reconcile with your bank</h2>
           <ReconcileForm account={account} />
         </section>
       )}
@@ -145,14 +145,18 @@ export default async function AccountPage({
                       <StatusChip status={s.status} days={s.days_left} />
                     </span>
                   </div>
-                  {s.paid > 0 && <p className="num mt-1 text-xs text-muted">{lkr(s.paid)} paid · {lkr(s.remaining)} left</p>}
+                  {s.carried ? (
+                    <p className="num mt-1 text-xs text-muted">{lkr(s.carried.amount)} unpaid, now part of the {shortDate(s.carried.to)} bill</p>
+                  ) : s.paid > 0 && (
+                    <p className="num mt-1 text-xs text-muted">{lkr(s.paid)} paid · {lkr(s.remaining)} left</p>
+                  )}
                   <div className="mt-2 flex gap-5 text-[0.8125rem]">
                     <Link href={`/accounts/${id}?stmt=${s.id}#statements`} className="link">Correct amount</Link>
                     {s.source === "edited" && (
                       <form action={deleteStatement}>
                         <input type="hidden" name="id" value={s.id} />
                         <input type="hidden" name="account_id" value={id} />
-                        <button className="font-semibold text-muted">{s.statement_date >= account.opening_date ? "Reset to auto" : "Delete"}</button>
+                        <button className="tap font-semibold text-muted">{s.statement_date >= account.opening_date ? "Reset to auto" : "Delete"}</button>
                       </form>
                     )}
                   </div>
@@ -190,7 +194,7 @@ export default async function AccountPage({
                       <span className="num shrink-0 font-semibold">{lkr(p.monthly_amount)}/mo</span>
                     </div>
                     <div className="meter mt-2">
-                      <div className="h-full bg-accent" style={{ width: `${Math.round((done / p.months) * 100)}%` }} />
+                      <div className="h-full bg-muted" style={{ width: `${Math.round((done / p.months) * 100)}%` }} />
                     </div>
                     <div className="num mt-1.5 flex justify-between text-xs text-muted">
                       <span>{done} of {p.months} billed{hasInterest(p) ? ` · ${p.interest_rate}% a year` : " · 0%"}</span>
@@ -202,7 +206,7 @@ export default async function AccountPage({
                       <form action={deletePlan}>
                         <input type="hidden" name="id" value={p.id} />
                         <input type="hidden" name="card_account_id" value={id} />
-                        <button className="font-semibold text-muted">Delete</button>
+                        <button className="tap font-semibold text-muted">Delete</button>
                       </form>
                     </div>
                   </li>

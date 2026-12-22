@@ -42,7 +42,7 @@ export default function GoalRow({ g, showAccount = false }: { g: GoalView; showA
           <span>{lkr(g.saved)} of {lkr(g.goal.target_amount)}</span>
           <span>{g.pct}%</span>
         </span>
-        <span className="meter mt-2 block"><span className="bg-accent" style={{ width: `${g.pct}%` }} /></span>
+        <span className="meter mt-2 block"><span className="bg-in" style={{ width: `${g.pct}%` }} /></span>
         <span className="num mt-2 block text-[0.8125rem] text-muted">{paceLine(g)}{showAccount && ` · ${g.account.name}`}</span>
       </Link>
     </li>

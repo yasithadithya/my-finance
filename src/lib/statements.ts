@@ -240,7 +240,12 @@ export interface StatementView extends Statement {
   card_name: string;
   paid: number;
   remaining: number;
-  status: "paid" | "due" | "overdue";
+  /** "carried": not fully paid before the next statement, so the rest is on that bill now and nothing is left to pay here. */
+  status: "paid" | "due" | "overdue" | "carried";
+  /** For a carried bill: how much moved, and the date of the newest statement, which includes it. */
+  carried?: { amount: number; to: string };
+  /** For the newest bill: the part that was already due on the bill before it. */
+  late?: { amount: number; since: string };
   days_left: number; // until due date (negative = overdue)
   instalments: number; // instalment amount (with interest) billed on this statement
 }
@@ -286,6 +291,44 @@ export async function ensureStatements(supabase: DB, accounts: Account[], today:
   const txns = ((txRes.data ?? []) as Mini[]).map((t) => ({ ...t, amount: Number(t.amount) }));
   const statements = ((stRes.data ?? []) as Statement[]).map((s) => ({ ...s, statement_balance: Number(s.statement_balance) }));
 
+  const { inserts, updates } = syncStatements(cards, statements, txns, plans, today);
+
+  if (inserts.length) {
+    const { data, error } = await supabase
+      .from("cc_statements")
+      .upsert(inserts, { onConflict: "account_id,statement_date", ignoreDuplicates: true })
+      .select("*");
+    if (error) throw new Error(error.message);
+    for (const s of (data ?? []) as Statement[]) statements.push({ ...s, statement_balance: Number(s.statement_balance) });
+  }
+  await Promise.all(updates.map(({ id, ...row }) => supabase.from("cc_statements").update(row).eq("id", id)));
+
+  return viewStatements(cards, statements, txns, plans, today);
+}
+
+/** The same bills as `ensureStatements`, worked out in memory. Never writes, so it's safe to run alongside it. */
+export async function readStatements(supabase: DB, accounts: Account[], today: string): Promise<StatementView[]> {
+  const cards = accounts.filter((a) => a.type === "credit_card" && !a.archived);
+  if (!cards.length) return [];
+  const ids = cards.map((c) => c.id);
+  const list = ids.join(",");
+  const [txRes, stRes, plRes] = await Promise.all([
+    supabase.from("transactions").select("date,amount,from_account_id,to_account_id").or(`from_account_id.in.(${list}),to_account_id.in.(${list})`),
+    supabase.from("cc_statements").select("*").in("account_id", ids).order("statement_date"),
+    supabase.from("instalment_plans").select("*").in("card_account_id", ids),
+  ]);
+  const error = txRes.error ?? stRes.error ?? plRes.error;
+  if (error) throw new Error(error.message);
+  const txns = ((txRes.data ?? []) as Mini[]).map((t) => ({ ...t, amount: Number(t.amount) }));
+  const statements = ((stRes.data ?? []) as Statement[]).map((s) => ({ ...s, statement_balance: Number(s.statement_balance) }));
+  const plans = (plRes.data ?? []).map(toPlan);
+  const { inserts } = syncStatements(cards, statements, txns, plans, today);
+  const all = [...statements, ...inserts.map((s) => ({ ...s, id: `${s.account_id}-${s.statement_date}` }))];
+  return viewStatements(cards, all, txns, plans, today);
+}
+
+/** Statements that are missing, and "auto" ones that no longer match the ledger (also corrected in `statements`). */
+function syncStatements(cards: Account[], statements: Statement[], txns: Mini[], plans: InstalmentPlan[], today: string) {
   const inserts: Omit<Statement, "id">[] = [];
   const updates: { id: string; statement_balance: number; period_start: string; due_date: string }[] = [];
 
@@ -326,42 +369,46 @@ export async function ensureStatements(supabase: DB, accounts: Account[], today:
       }
     });
   }
+  return { inserts, updates };
+}
 
-  if (inserts.length) {
-    const { data, error } = await supabase
-      .from("cc_statements")
-      .upsert(inserts, { onConflict: "account_id,statement_date", ignoreDuplicates: true })
-      .select("*");
-    if (error) throw new Error(error.message);
-    for (const s of (data ?? []) as Statement[]) statements.push({ ...s, statement_balance: Number(s.statement_balance) });
-  }
-  await Promise.all(updates.map(({ id, ...row }) => supabase.from("cc_statements").update(row).eq("id", id)));
-
-  // ---- payments against each statement
+/**
+ * Works out what's been paid on each statement, newest first. A new statement includes whatever was
+ * left on the one before, so only a card's newest bill has anything left to pay.
+ */
+export function viewStatements(cards: Account[], statements: Statement[], txns: Mini[], plans: InstalmentPlan[], today: string): StatementView[] {
   const byCard = new Map(cards.map((c) => [c.id, c]));
   const views: StatementView[] = [];
   for (const card of cards) {
     const mine = statements.filter((s) => s.account_id === card.id).sort((a, b) => a.statement_date.localeCompare(b.statement_date));
+    const newest = mine[mine.length - 1];
+    const paidIn = (from: string, to: string) =>
+      round2(txns.filter((t) => t.to_account_id === card.id && t.date > from && t.date <= to).reduce((sum, t) => sum + t.amount, 0));
+    const END = "9999-12-31";
+    const newestLeft = newest ? Math.max(0, round2(newest.statement_balance - paidIn(newest.statement_date, END))) : 0;
     mine.forEach((s, i) => {
-      const next = mine[i + 1]?.statement_date ?? "9999-12-31";
-      const paid = round2(
-        txns
-          .filter((t) => t.to_account_id === card.id && t.date > s.statement_date && t.date <= next)
-          .reduce((sum, t) => sum + t.amount, 0),
-      );
-      const remaining = Math.max(0, round2(s.statement_balance - paid));
+      const next = mine[i + 1]?.statement_date ?? END;
+      const inTime = paidIn(s.statement_date, next);
+      const short = Math.max(0, round2(s.statement_balance - inTime));
+      // Later payments settle the oldest debt first, and nothing can be left here that the newest bill no longer holds.
+      const left = s === newest ? short : Math.min(newestLeft, Math.max(0, round2(short - paidIn(next, END))));
+      const carried = s !== newest && left > 0;
+      const paid = left < short ? round2(s.statement_balance - left) : inTime;
       const days = daysBetween(today, s.due_date);
       const ym = s.statement_date.slice(0, 7);
       views.push({
         ...s,
         card_name: byCard.get(card.id)!.name,
         paid,
-        remaining,
-        status: remaining <= 0 ? "paid" : days < 0 ? "overdue" : "due",
+        remaining: carried ? 0 : left,
+        status: carried ? "carried" : left <= 0 ? "paid" : days < 0 ? "overdue" : "due",
+        ...(carried ? { carried: { amount: left, to: newest.statement_date } } : {}),
         days_left: days,
         instalments: plans.filter((p) => p.card_account_id === card.id).reduce((sum, p) => sum + billedThisMonth(p, ym), 0),
       });
     });
+    const [last, before] = views.filter((v) => v.account_id === card.id).reverse();
+    if (last && before?.carried && before.due_date < today) last.late = { amount: before.carried.amount, since: before.due_date };
   }
   return views.sort((a, b) => b.statement_date.localeCompare(a.statement_date));
 }

@@ -70,7 +70,7 @@ export default async function EditTxnPage({
       {canConvert && !plan && (
         sp.convert ? (
           <section id="convert" className="card p-4">
-            <h2 className="mb-1 px-1 text-[1.0625rem] font-semibold">Convert to instalments</h2>
+            <h2 className="mb-1 text-[1.0625rem] font-semibold">Convert to instalments</h2>
             <p className="mb-3 text-xs text-muted">The debt on {card!.name} stays as it is. Each statement bills one instalment.</p>
             <PlanForm
               cardId={card!.id}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { lkr } from "@/lib/format";
+import { lkr, shortDate } from "@/lib/format";
 import { Icon } from "@/components/Icons";
 import { colorOf, iconPath } from "@/lib/categoryLook";
 import type { Account, Category, Txn } from "@/lib/types";
@@ -12,7 +12,7 @@ const GLYPH = {
   adjustment: { d: "M5 12h14", cls: "bg-fill text-muted" },
 } as const;
 
-export default function TxnRow({ t, byId, categories }: { t: Txn; byId: Map<string, Account>; categories?: Category[] | null }) {
+export default function TxnRow({ t, byId, categories, showDate = false }: { t: Txn; byId: Map<string, Account>; categories?: Category[] | null; showDate?: boolean }) {
   const cat = t.category_id ? categories?.find((c) => c.id === t.category_id) : undefined;
   const from = t.from_account_id ? byId.get(t.from_account_id)?.name ?? "—" : null;
   const to = t.to_account_id ? byId.get(t.to_account_id)?.name ?? "—" : null;
@@ -29,6 +29,7 @@ export default function TxnRow({ t, byId, categories }: { t: Txn; byId: Map<stri
     sub = cat ? `${cat.name} · ${from}` : from ?? ""; value = "−" + lkr(amount); tone = "";
   }
   const title = t.note || (t.kind === "transfer" ? "Transfer" : t.kind === "income" ? "Income" : t.kind === "adjustment" ? "Adjustment" : "Expense");
+  if (showDate) sub = `${shortDate(t.date)} · ${sub}`;
   const g = GLYPH[t.kind as keyof typeof GLYPH] ?? GLYPH.expense;
 
   return (

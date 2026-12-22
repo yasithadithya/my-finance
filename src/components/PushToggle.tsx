@@ -79,7 +79,7 @@ export default function PushToggle() {
   const canToggle = state === "on" || state === "off";
   return (
     <div className="ledger">
-      <div className="flex items-center gap-3.5 px-4 py-3.5">
+      <label className="flex items-center gap-3.5 px-4 py-3.5">
         <span className="avatar bg-out text-white" aria-hidden>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5h4" />
@@ -104,7 +104,7 @@ export default function PushToggle() {
           disabled={!canToggle || busy}
           onChange={() => (state === "on" ? turnOff() : turnOn())}
         />
-      </div>
+      </label>
       {state === "on" && (
         <button className="block w-full px-4 py-3.5 text-left text-[1.0625rem] text-accent active:bg-surface-3" onClick={test} disabled={busy}>
           Send a test notification
